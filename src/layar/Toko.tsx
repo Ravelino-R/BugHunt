@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { BATAS_JEJAK } from '../permainan/permainan'
 import { type Bahasa, isi, namaDiKeranjang, rupiah, teks, tulisAksi } from '../teks/bahasa'
 import { barang } from '../toko/barang'
@@ -24,11 +24,13 @@ export function Toko({ keadaan, jejak, bahasa, menandai, bertanda, tombolBahasa,
   const [cari, setCari] = useState(keadaan.cari)
   const [kupon, setKupon] = useState('')
   const [hp, setHp] = useState(keadaan.hp)
+  const judulKeranjang = useRef<HTMLHeadingElement>(null)
   const penuh = jejak >= BATAS_JEJAK
 
+  const terpesan = v.pesanan !== null
   useEffect(() => {
-    if (v.pesanan) setHp('')
-  }, [v.pesanan])
+    if (terpesan) setHp('')
+  }, [terpesan]) // hanya saat pesanan baru jadi, bukan tiap kali toko digambar ulang
 
   // Saat senter menyala, bagian toko menjadi tombol dan kendali toko berhenti bekerja.
   const mati = { inert: menandai, disabled: penuh }
@@ -41,7 +43,10 @@ export function Toko({ keadaan, jejak, bahasa, menandai, bertanda, tombolBahasa,
     }
   }
   const tekan = (aksi: Aksi, isiTombol: string) => (
-    <button {...mati} aria-label={tulisAksi(aksi, bahasa)} onClick={() => onAksi(aksi)}>{isiTombol}</button>
+    <button {...mati} aria-label={tulisAksi(aksi, bahasa)} onClick={() => {
+      onAksi(aksi)
+      if (aksi.j === 'hapus') judulKeranjang.current?.focus() // tombolnya ikut hilang
+    }}>{isiTombol}</button>
   )
   const kirim = (lakukan: () => void) => (e: FormEvent) => {
     e.preventDefault()
@@ -85,7 +90,7 @@ export function Toko({ keadaan, jejak, bahasa, menandai, bertanda, tombolBahasa,
       </section>
 
       <section className="keranjang">
-        <h2>{t.layar.keranjang}</h2>
+        <h2 ref={judulKeranjang} tabIndex={-1}>{t.layar.keranjang}</h2>
         {v.jumlah.length === 0 && <p className="nihil">{t.layar.keranjangKosong}</p>}
         <ul className="isi">
           {v.jumlah.map(({ id, jumlah }, i) => {

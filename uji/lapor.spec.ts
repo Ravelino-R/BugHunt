@@ -113,6 +113,11 @@ test.describe('layar sentuh', () => {
     await expect(page.getByRole('dialog')).toBeHidden()
     await nama.tap()
     await expect(page.getByRole('dialog')).toBeVisible()
+    await isiLaporan(page, 'salah-ketik')
+    await tombol(page, t.layar.pilihSemua).click()
+    await tombol(page, t.layar.kirim).click()
+    await expect(page.getByText(/^Tertangkap: /)).toBeVisible()
+    await expect(page.getByText(t.layar.ketukLagi)).toHaveCount(0)
   })
 })
 
@@ -135,4 +140,25 @@ test('tanda di toko hanya tampil selama bug-nya terlihat', async ({ page }) => {
   await expect(lencana).toHaveClass(/kena/)
   await tombol(page, 'Hapus Kaos Polos dari keranjang').click()
   await expect(lencana).not.toHaveClass(/kena/)
+})
+
+test('kirim dua kali cepat pada laporan salah hanya mengurangi 5 poin', async ({ page }) => {
+  await mulai(page)
+  await lakukan(page, tambah('kaos'))
+  await tandai(page, 'ongkir')
+  await page.getByRole('radio').first().check()
+  await page.getByRole('radio', { name: t.aturan.ongkir }).check()
+  await tombol(page, t.layar.pilihSemua).click()
+  await tombol(page, t.layar.kirim).dblclick()
+  await expect(page.getByText(t.layar.tolakAturan)).toBeVisible()
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('caribug:v1')!).ditolak)).toBe(1)
+})
+
+test('Esc di dialog tidak mematikan senter', async ({ page }) => {
+  await mulai(page)
+  await tombol(page, t.layar.nyalakan).click()
+  await tombol(page, t.layar.aturan).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(tombol(page, t.layar.matikan)).toBeVisible()
 })

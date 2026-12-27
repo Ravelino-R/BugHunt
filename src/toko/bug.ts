@@ -30,14 +30,21 @@ export const semuaBug: ReadonlySet<IdBug> = new Set(daftarBug.map((b) => b.id))
 
 export const cariBug = (id: IdBug): Bug => daftarBug.find((b) => b.id === id)!
 
+const sehat: ReadonlySet<IdBug> = new Set()
+
+const samaDi = (bidang: Bidang, jejak: readonly Aksi[], x: ReadonlySet<IdBug>, y: ReadonlySet<IdBug>): boolean =>
+  JSON.stringify(lihat(jalankan(jejak, x), x)[bidang]) === JSON.stringify(lihat(jalankan(jejak, y), y)[bidang])
+
 /** Apakah bug ini mengubah `bidang` setelah jejak dijalankan, dibanding toko yang sama tanpa bug ini. */
 export function tampak(id: IdBug, jejak: readonly Aksi[], bidang: Bidang): boolean {
   if (!cariBug(id).bidang.includes(bidang)) return false
-  const tanpa = new Set([...semuaBug].filter((b) => b !== id))
-  const nilai = (bug: ReadonlySet<IdBug>) => JSON.stringify(lihat(jalankan(jejak, bug), bug)[bidang])
-  return nilai(semuaBug) !== nilai(tanpa)
+  // Potongan yang terbawa tetap salah walaupun angkanya kebetulan sama dengan kupon baru.
+  if (id === 'kupon-terbawa') {
+    const k = jalankan(jejak, semuaBug)
+    if (k.kupon?.terbawa && k.keranjang.length) return true
+  }
+  return !samaDi(bidang, jejak, semuaBug, new Set([...semuaBug].filter((b) => b !== id)))
 }
 
-/** Stok baru berkurang setelah pesanan dibuat, jadi menandai angka stok butuh dua langkah lagi. */
-export const langkahTersingkat = (id: IdBug, bidang: Bidang): number =>
-  id === 'stok-minus' && bidang === 'stok' ? 4 : cariBug(id).langkah
+/** Apakah `bidang` berbeda dari toko sehat, apa pun penyebabnya. */
+export const menyimpang = (jejak: readonly Aksi[], bidang: Bidang): boolean => !samaDi(bidang, jejak, semuaBug, sehat)

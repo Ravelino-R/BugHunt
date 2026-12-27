@@ -47,18 +47,40 @@ test('bug yang sudah dilaporkan dikenali', () => {
   expect(nilai(lapor('lencana', contoh.lencana), ['lencana'])).toEqual({ hasil: 'sudah', bug: 'lencana' })
 })
 
-test('poin mengikuti keparahan, langkah, dan petunjuk', () => {
-  expect(poin('kupon-dobel', 'potongan', 3, false)).toBe(30)
-  expect(poin('kupon-dobel', 'potongan', 6, false)).toBe(24)
-  expect(poin('kupon-dobel', 'potongan', 23, false)).toBe(15)
-  expect(poin('lencana', 'lencana', 22, true)).toBe(0)
-  expect(poin('nomor-hp', 'pesanan', 3, true)).toBe(15)
+const sela = (n: number): Aksi[] => Array.from({ length: n }, () => ({ j: 'cari', teks: 'x' }))
+
+test('poin mengikuti keparahan, langkah berlebih, dan petunjuk', () => {
+  const nilaiPoin = (bug: IdBug, lebih: number, petunjuk = false) =>
+    poin(bug, lapor(bug, [...sela(lebih), ...contoh[bug]]), petunjuk)
+  // Pencarian yang diulang tidak memengaruhi kupon atau lencana.
+  expect(nilaiPoin('kupon-dobel', 0)).toBe(30)
+  expect(nilaiPoin('kupon-dobel', 3)).toBe(24)
+  expect(nilaiPoin('kupon-dobel', 20)).toBe(15)
+  expect(nilaiPoin('lencana', 20, true)).toBe(0)
+  expect(nilaiPoin('nomor-hp', 0, true)).toBe(15)
 })
 
-test('menandai angka stok punya langkah tersingkat sendiri', () => {
-  const jejak = [...contoh['stok-minus'], hp(), bayar]
-  expect(nilai(lapor('stok-minus', jejak, 'stok'), []).hasil).toBe('diterima')
-  expect(poin('stok-minus', 'stok', 4, false)).toBe(30)
+test('langkah yang semuanya diperlukan tidak mengurangi poin', () => {
+  const lima = Array.from({ length: 5 }, () => tambah('kaos'))
+  expect(poin('stok-minus', lapor('stok-minus', [...lima, { j: 'plus', id: 'kaos' }]), false)).toBe(30)
+  expect(poin('stok-minus', lapor('stok-minus', [...contoh['stok-minus'], hp(), bayar], 'stok'), false)).toBe(30)
+})
+
+test('bagian yang salah karena bug lain tidak disebut sesuai aturan', () => {
+  const jejak = [...contoh['ongkir-batas'], hp(), bayar]
+  const l: Laporan = { bidang: 'pesanan', aturan: 'ongkir', kejadian: 'kecoh-pesanan-total', jejak, langkah: [0, 1, 2, 3, 4] }
+  expect(nilai(l, [])).toEqual({ hasil: 'ditolak', alasan: 'akibat' })
+})
+
+test('kupon terbawa dikenali walaupun potongannya kebetulan benar', () => {
+  const jejak = [tambah('tas'), kupon(), hp(), bayar, tambah('tas'), kupon()]
+  expect(nilai(lapor('kupon-terbawa', jejak), [])).toEqual({ hasil: 'diterima', bug: 'kupon-terbawa' })
+  const biasa = [tambah('tas'), kupon()]
+  expect(nilai(lapor('kupon-terbawa', biasa), []).hasil).toBe('ditolak')
+})
+
+test('pengecoh potongan tidak pernah benar di toko rusak', () => {
+  expect(pilihanKejadian('potongan')).not.toContain('kecoh-potongan-minimum')
 })
 
 test('pilihan kejadian cukup banyak, lengkap, dan jawabannya tidak berpola letak', () => {

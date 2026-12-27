@@ -40,8 +40,8 @@ export type Keadaan = {
   readonly urut: 'bawaan' | 'termurah'
   readonly keranjang: readonly Baris[]
   readonly stok: Record<IdBarang, number>
-  // `beku` adalah potongan yang dihitung sekali saat kupon dipakai.
-  readonly kupon: { kode: string; kali: number; beku: number } | null
+  // `beku`: potongan yang dihitung sekali saat kupon dipakai. `terbawa`: berasal dari pesanan sebelumnya.
+  readonly kupon: { kode: string; kali: number; beku: number; terbawa: boolean } | null
   readonly hp: string
   readonly pesanan: Pesanan | null
   readonly pesan: Pesan
@@ -111,7 +111,7 @@ function pakaiKupon(k: Keadaan, kode: string, bug: Bug): Keadaan {
   if (k.kupon && !dobel) return { ...k, pesan: 'kupon-sudah' }
   const subtotal = hitungSubtotal(k)
   if (subtotal < MINIMUM_KUPON) return { ...k, pesan: 'kupon-minimum' }
-  const kupon = { kode, kali: (k.kupon?.kali ?? 0) + 1, beku: (k.kupon?.beku ?? 0) + subtotal / 10 }
+  const kupon = { kode, kali: (k.kupon?.kali ?? 0) + 1, beku: (k.kupon?.beku ?? 0) + subtotal / 10, terbawa: k.kupon?.terbawa ?? false }
   return { ...k, kupon, pesan: 'kupon-dipakai' }
 }
 
@@ -121,7 +121,7 @@ function bayar(k: Keadaan, bug: Bug): Keadaan {
   if (!polaHp.test(k.hp)) return { ...k, pesan: 'hp-salah' }
   const stok = { ...k.stok }
   for (const b of k.keranjang) stok[b.id] -= b.jumlah
-  const kupon = bug.has('kupon-terbawa') ? k.kupon : null
+  const kupon = bug.has('kupon-terbawa') && k.kupon ? { ...k.kupon, terbawa: true } : null
   return { ...k, stok, keranjang: [], kupon, hp: '', pesanan: { total: lihat(k, bug).total, hp: k.hp } }
 }
 

@@ -67,18 +67,23 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
       sorot(el)
     }
     // Ketukan memindahkan fokus sebelum `click`, jadi sorotan lama dicatat lebih dulu.
-    const tekan = () => void (sebelumKetuk = sorotan)
+    let sentuhan = false // tidak semua browser menyebut jenis penunjuk di `click`
+    const tekan = (e: PointerEvent) => {
+      sebelumKetuk = sorotan
+      sentuhan = e.pointerType === 'touch'
+    }
     const klik = (e: MouseEvent) => {
       const el = bagian(e.target)
       if (!el) return
       e.preventDefault()
-      if ((e as PointerEvent).pointerType === 'touch' && el !== sebelumKetuk) {
+      if (sentuhan && el !== sebelumKetuk) {
         ke(e.clientX, e.clientY)
         sorot(el)
         kabari.current.onSekali()
       } else pilih(el)
     }
     const tombol = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return // Esc milik dialog
       if (e.key === 'Escape') kabari.current.onMati()
       const el = bagian(document.activeElement)
       if (el && (e.key === 'Enter' || e.key === ' ')) {

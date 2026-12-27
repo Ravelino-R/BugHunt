@@ -85,3 +85,20 @@ test('teks laporan tampil kalau papan klip ditolak', async ({ page }) => {
   await tombol(page, t.layar.salin).click()
   await expect(page.getByLabel(t.layar.gagalSalin)).toHaveValue(/## 1\. Dua barang/)
 })
+
+test('permainan baru dimulai dengan senter mati', async ({ page }) => {
+  await mulai(page)
+  await tombol(page, t.layar.nyalakan).click()
+  await tombol(page, t.layar.selesai).click()
+  await tombol(page, t.layar.yaSelesai).click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  await tombol(page, t.layar.mainLagi).click()
+  await tombol(page, t.layar.mulai).click()
+  await expect(tombol(page, t.layar.nyalakan)).toBeVisible()
+})
+
+test('panduan tidak menutupi kabar bug lain yang tertangkap', async ({ page }) => {
+  await mulai(page, false)
+  await tangkap(page, 'lencana')
+  await expect(page.getByText(/^Tertangkap: /)).toBeVisible()
+})

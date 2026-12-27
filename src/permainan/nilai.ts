@@ -1,4 +1,4 @@
-import { type IdAturan, cariBug, daftarBug, langkahTersingkat, tampak } from '../toko/bug'
+import { type IdAturan, cariBug, daftarBug, menyimpang, tampak } from '../toko/bug'
 import type { Aksi, Bidang, IdBug } from '../toko/toko'
 
 /** Kejadian yang tidak pernah ada di toko, sebagai pilihan pengecoh. */
@@ -9,9 +9,9 @@ export const kecohan = {
   jumlah: ['kecoh-jumlah-hilang', 'kecoh-jumlah-nol', 'kecoh-jumlah-dobel'],
   stok: ['kecoh-stok-tetap', 'kecoh-stok-naik', 'kecoh-stok-semua'],
   subtotal: ['kecoh-hitung-bulat', 'kecoh-hitung-kurang', 'kecoh-hitung-lama'],
-  potongan: ['kecoh-potongan-minimum'],
+  potongan: ['kecoh-potongan-lebih'],
   ongkir: ['kecoh-ongkir-dobel', 'kecoh-ongkir-hilang', 'kecoh-ongkir-potongan'],
-  total: ['kecoh-ongkir-dobel', 'kecoh-potongan-minimum'],
+  total: ['kecoh-ongkir-dobel', 'kecoh-potongan-lebih'],
   pesanan: ['kecoh-pesanan-hilang', 'kecoh-pesanan-total', 'kecoh-pesanan-kosong'],
 } as const satisfies Record<Bidang, readonly `kecoh-${string}`[]>
 
@@ -24,14 +24,14 @@ export type Laporan = { bidang: Bidang; aturan: IdAturan; kejadian: IdKejadian; 
 export type Putusan =
   | { hasil: 'diterima'; bug: IdBug }
   | { hasil: 'sudah'; bug: IdBug }
-  | { hasil: 'ditolak'; alasan: 'sesuai-aturan' | 'penjelasan' | 'langkah' }
+  | { hasil: 'ditolak'; alasan: 'sesuai-aturan' | 'akibat' | 'penjelasan' | 'langkah' }
 
 /** Tindakan yang dipilih pemain, menurut urutan jejaknya. */
 export const langkahTerpilih = (l: Laporan): Aksi[] => l.jejak.filter((_, i) => l.langkah.includes(i))
 
 export function nilai(l: Laporan, ditemukan: readonly IdBug[]): Putusan {
   const terlihat = daftarBug.filter((b) => tampak(b.id, l.jejak, l.bidang))
-  if (!terlihat.length) return { hasil: 'ditolak', alasan: 'sesuai-aturan' }
+  if (!terlihat.length) return { hasil: 'ditolak', alasan: menyimpang(l.jejak, l.bidang) ? 'akibat' : 'sesuai-aturan' }
   const bug = terlihat.find((b) => b.id === l.kejadian && b.aturan === l.aturan)?.id
   if (!bug) return { hasil: 'ditolak', alasan: 'penjelasan' }
   if (ditemukan.includes(bug)) return { hasil: 'sudah', bug }
@@ -44,10 +44,20 @@ export const POTONG_LANGKAH = 2
 export const POTONG_PETUNJUK = 5
 export const POTONG_TOLAK = 5
 
-export function poin(id: IdBug, bidang: Bidang, jumlahLangkah: number, petunjuk: boolean): number {
+/** Langkah pilihan pemain yang bisa dibuang satu per satu tanpa menghilangkan bug-nya. */
+function langkahBerlebih(id: IdBug, l: Laporan): number {
+  const semua = langkahTerpilih(l)
+  let perlu = semua
+  for (let i = perlu.length - 1; i >= 0; i--) {
+    const tanpa = perlu.filter((_, n) => n !== i)
+    if (tampak(id, tanpa, l.bidang)) perlu = tanpa
+  }
+  return semua.length - perlu.length
+}
+
+export function poin(id: IdBug, l: Laporan, petunjuk: boolean): number {
   const penuh = POIN[cariBug(id).keparahan]
-  const lebih = Math.max(0, jumlahLangkah - langkahTersingkat(id, bidang))
-  const boros = Math.min(penuh / 2, lebih * POTONG_LANGKAH)
+  const boros = Math.min(penuh / 2, langkahBerlebih(id, l) * POTONG_LANGKAH)
   return Math.max(0, penuh - boros - (petunjuk ? POTONG_PETUNJUK : 0))
 }
 

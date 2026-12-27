@@ -87,6 +87,7 @@ export function App() {
         onPilih={(bidang, el) => {
           asal.current = el.getBoundingClientRect()
           setSenter(false)
+          setSekali(false)
           setForm(bidang)
         }}
       />
@@ -100,6 +101,7 @@ export function App() {
         onSenter={() => nyalakan(!senter)}
         kirim={(p) => {
           kirim(p)
+          if (p.p === 'selesai') nyalakan(false)
           if (p.p === 'ulang-toko') setRonde((n) => n + 1)
         }}
       />

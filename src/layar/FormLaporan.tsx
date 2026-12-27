@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useState } from 'react'
+import { type ReactNode, type RefObject, useRef, useState } from 'react'
 import { type IdKejadian, type Laporan, pilihanKejadian } from '../permainan/nilai'
 import type { Permainan } from '../permainan/permainan'
 import { type Bahasa, isi, teks, tulisAksi } from '../teks/bahasa'
@@ -20,10 +20,11 @@ export function FormLaporan({ bidang, s, bahasa, kembali, onKirim, onTutup }: Pr
   const [kejadian, setKejadian] = useState<IdKejadian | null>(null)
   const [aturan, setAturan] = useState<IdAturan | null>(null)
   const [langkah, setLangkah] = useState<number[]>([])
+  const terakhir = useRef('') // klik ganda tidak mengirim laporan salah yang sama dua kali
   const { jejak, putusan } = s
   const semua = langkah.length === jejak.length
 
-  const tolak = { 'sesuai-aturan': t.layar.tolakAturan, penjelasan: t.layar.tolakPenjelasan, langkah: t.layar.tolakLangkah }
+  const tolak = { 'sesuai-aturan': t.layar.tolakAturan, akibat: t.layar.tolakAkibat, penjelasan: t.layar.tolakPenjelasan, langkah: t.layar.tolakLangkah }
   const jawaban = putusan?.hasil === 'ditolak' ? tolak[putusan.alasan] : putusan?.hasil === 'sudah' ? t.layar.sudah : ''
 
   const pilihan = <T extends string>(nama: string, daftar: T[], isiTeks: Record<T, string>, kini: T | null, pilih: (x: T) => void): ReactNode =>
@@ -33,11 +34,14 @@ export function FormLaporan({ bidang, s, bahasa, kembali, onKirim, onTutup }: Pr
 
   return (
     <Dialog lebar kembali={kembali} judul={isi(t.layar.laporkan, { x: t.bidang[bidang] })} onTutup={onTutup}>
-      {s.panduan && <p className="bantuan">{t.layar.panduan4}</p>}
+      {s.panduan && bidang === 'nama' && <p className="bantuan">{t.layar.panduan4}</p>}
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (kejadian && aturan && langkah.length) onKirim({ bidang, kejadian, aturan, jejak, langkah })
+          const isian = JSON.stringify([kejadian, aturan, langkah])
+          if (!kejadian || !aturan || !langkah.length || isian === terakhir.current) return
+          terakhir.current = isian
+          onKirim({ bidang, kejadian, aturan, jejak, langkah })
         }}
       >
         <div className="kolom">

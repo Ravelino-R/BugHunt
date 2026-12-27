@@ -78,3 +78,19 @@ test('layar 360 px tidak bergulir mendatar, dan menu bisa dibuka', async ({ page
   await tombol(page, t.layar.aturan).click()
   await expect(page.getByRole('dialog').getByText(t.aturan.kosong)).toBeVisible()
 })
+
+test('nomor untuk pesanan berikutnya tidak terhapus sendiri', async ({ page }) => {
+  await mulai(page)
+  await lakukan(page, tambah('tas'), hp(), bayar)
+  await expect(page.getByText(/Pesanan dibuat/)).toBeVisible()
+  await page.getByLabel(t.layar.hp).fill('0899')
+  await page.waitForTimeout(2200) // jam permainan berdetak tiap detik
+  await lakukan(page, { j: 'urut', cara: 'termurah' })
+  await expect(page.getByLabel(t.layar.hp)).toHaveValue('0899')
+})
+
+test('fokus tidak hilang setelah barang dihapus', async ({ page }) => {
+  await mulai(page)
+  await lakukan(page, tambah('tas'), { j: 'hapus', id: 'tas' })
+  await expect(page.getByRole('heading', { name: t.layar.keranjang })).toBeFocused()
+})

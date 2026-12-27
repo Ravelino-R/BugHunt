@@ -34,11 +34,11 @@ Tiap bug diuji dua kali di [`bug.test.ts`](src/toko/bug.test.ts): toko sehat har
 | Bug | Tingkat | Keparahan | Langkah tersingkat |
 |---|---|---|---|
 | Nama barang salah ketik di keranjang | Mudah | Ringan | 1 |
-| Pencarian dengan huruf kecil tidak menemukan barangnya | Mudah | Sedang | 1 |
+| Barang tidak ketemu kalau huruf besar atau kecilnya berbeda | Mudah | Sedang | 1 |
 | Dua barang yang sama dihitung satu | Mudah | Ringan | 2 |
 | Harga diurutkan sebagai teks | Sedang | Sedang | 1 |
 | Subtotal tepat Rp200.000 masih kena ongkir | Sedang | Berat | 3 |
-| Pesanan diterima dengan nomor HP berisi huruf | Sedang | Sedang | 3 |
+| Pesanan diterima dengan nomor HP yang tidak valid | Sedang | Sedang | 3 |
 | Potongan tidak berubah saat isi keranjang berubah | Sedang | Berat | 3 |
 | Kupon terpakai dua kali dengan huruf berbeda | Sulit | Berat | 3 |
 | Tombol + di keranjang melewati stok | Sulit | Berat | 2 |
@@ -52,7 +52,7 @@ Memerlukan Node 26.
 
 ```sh
 npm install
-npm run dev          # buka alamat yang tampil, lalu tambahkan /CariBug/
+npm run dev          # buka alamat yang tampil
 npm test             # aturan toko, bug, penilaian, dan teks
 npx playwright test  # alur di browser, memakai Chrome yang terpasang
 ```

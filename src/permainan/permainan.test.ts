@@ -24,6 +24,12 @@ test('laporan ditolak mengurangi 5, dan skor tidak minus', () => {
   expect(main(salah).putusan).toEqual({ hasil: 'ditolak', alasan: 'langkah' })
 })
 
+test('menandai akibat bug lain tidak mengurangi skor', () => {
+  const jejak = [...contoh['ongkir-batas'], { j: 'hp', teks: '081234567890' } as const, { j: 'bayar' } as const]
+  const s = main({ p: 'lapor', laporan: { bidang: 'pesanan', aturan: 'ongkir', kejadian: 'kecoh-pesanan-total', jejak, langkah: [0] } })
+  expect([s.putusan, s.ditolak]).toEqual([{ hasil: 'ditolak', alasan: 'akibat' }, 0])
+})
+
 test('laporan ulang tidak mengubah skor', () => {
   const s = main(lapor('lencana'), lapor('lencana'))
   expect([s.temuan.length, skor(s), s.putusan?.hasil]).toEqual([1, 10, 'sudah'])

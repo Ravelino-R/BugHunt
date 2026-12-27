@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { idBarang } from './barang'
-import { daftarBug, langkahTersingkat, semuaBug, tampak } from './bug'
+import { daftarBug, semuaBug, tampak } from './bug'
 import { bayar, contoh, hp, kupon, tambah } from './contoh'
 import { type Aksi, type IdBug, type Tampak, awal, jalankan, lakukan, lihat } from './toko'
 
@@ -49,7 +49,6 @@ test('stok menjadi minus setelah pesanan dibuat', () => {
   const jejak = [...contoh['stok-minus'], hp(), bayar]
   expect(lihat(jalankan(jejak, semuaBug), semuaBug).stok.lampu).toBe(-1)
   expect(tampak('stok-minus', jejak, 'stok')).toBe(true)
-  expect(jejak).toHaveLength(langkahTersingkat('stok-minus', 'stok'))
 })
 
 test('langkah tersingkat tiap bug sudah benar', { timeout: 120_000 }, () => {

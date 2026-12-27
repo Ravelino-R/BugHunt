@@ -54,10 +54,12 @@ export function ubah(s: Permainan, p: Perintah): Permainan {
 
 function lapor(s: Permainan, laporan: Laporan): Permainan {
   const putusan = nilai(laporan, s.temuan.map((t) => t.bug))
+  // Yang ditandai memang salah, hanya sumbernya di bagian lain.
+  if (putusan.hasil === 'ditolak' && putusan.alasan === 'akibat') return { ...s, putusan }
   if (putusan.hasil === 'ditolak') return { ...s, putusan, ditolak: s.ditolak + 1 }
   if (putusan.hasil === 'sudah') return { ...s, putusan }
   const { bug } = putusan
-  const nilaiBug = poin(bug, laporan.bidang, laporan.langkah.length, s.petunjuk.includes(bug))
+  const nilaiBug = poin(bug, laporan, s.petunjuk.includes(bug))
   const temuan = [...s.temuan, { bug, laporan, poin: nilaiBug }]
   return {
     ...s,

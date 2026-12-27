@@ -1,4 +1,5 @@
 import { type RefObject, useState } from 'react'
+import { POTONG_TOLAK } from '../permainan/nilai'
 import { BATAS_JEJAK, type Permainan, type Perintah, bugBerikutnya, skor } from '../permainan/permainan'
 import { type Bahasa, isi, teks } from '../teks/bahasa'
 import type { IdAturan } from '../toko/bug'
@@ -62,7 +63,7 @@ export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, 
         <Dialog judul={terbuka ? t.layar.petunjuk : t.layar.judulPetunjuk} onTutup={tutup}>
           <p>{terbuka ? t.petunjuk[berikutnya] : t.layar.infoPetunjuk}</p>
           <footer>
-            <button onClick={tutup}>{terbuka ? t.layar.tutup : t.layar.batal}</button>
+            <button key={String(terbuka)} autoFocus onClick={tutup}>{terbuka ? t.layar.tutup : t.layar.batal}</button>
             {!terbuka && <button className="utama" onClick={() => kirim({ p: 'petunjuk' })}>{t.layar.bukaPetunjuk}</button>}
           </footer>
         </Dialog>
@@ -73,6 +74,7 @@ export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, 
           <ul className="daftar">
             {s.temuan.map((x) => <li key={x.bug}>{t.kejadian[x.bug]} <b>{isi(t.layar.poin, { n: x.poin })}</b></li>)}
           </ul>
+          {s.ditolak > 0 && <p className="bantuan">{t.layar.ditolak}: {s.ditolak}, {isi(t.layar.poin, { n: -s.ditolak * POTONG_TOLAK })}</p>}
           <footer><button className="utama" onClick={tutup}>{t.layar.tutup}</button></footer>
         </Dialog>
       )}
@@ -90,17 +92,17 @@ export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, 
 
   function kabar(): string {
     if (sekali) return t.layar.ketukLagi
+    if (s.jejak.length >= BATAS_JEJAK && !senter) return t.layar.penuh
+    const terakhir = s.temuan.at(-1)
+    if (s.putusan?.hasil === 'diterima' && terakhir) {
+      return isi(t.layar.tertangkap, { x: t.kejadian[terakhir.bug], n: terakhir.poin })
+    }
     if (s.panduan) {
       const adaPayung = s.jejak.some((a) => a.j === 'tambah' && a.id === 'payung')
       if (!adaPayung) return t.layar.panduan1
       return senter ? t.layar.panduan3 : t.layar.panduan2
     }
     if (senter) return t.layar.sorot
-    if (s.jejak.length >= BATAS_JEJAK) return t.layar.penuh
-    const terakhir = s.temuan.at(-1)
-    if (s.putusan?.hasil === 'diterima' && terakhir) {
-      return isi(t.layar.tertangkap, { x: t.kejadian[terakhir.bug], n: terakhir.poin })
-    }
     return t.layar.belanja
   }
 }

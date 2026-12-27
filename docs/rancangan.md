@@ -88,7 +88,7 @@ Dua aturan terakhir tidak dilanggar, jadi jumlah aturan tidak membocorkan jumlah
 | `stok-minus` | Tombol + di keranjang melewati stok, sehingga stok bisa minus | jumlah, stok, subtotal, total | `stok` | sulit | berat | 2 |
 | `kupon-terbawa` | Potongan pesanan lama muncul di pesanan baru | potongan, total | `kupon-baru` | sulit | berat | 5 |
 
-Jumlah langkah ini sudah diperiksa dengan skrip sementara yang mencoba semua urutan tindakan dari yang terpendek. Tes otomatis proyek mengulang pemeriksaan itu. Khusus `stok-minus`, menandai angka stok butuh 4 langkah, karena stok baru berkurang setelah pesanan dibuat.
+Jumlah langkah ini sudah diperiksa dengan skrip sementara yang mencoba semua urutan tindakan dari yang terpendek. Tes otomatis proyek mengulang pemeriksaan itu.
 
 Bug tidak diperbaiki setelah ditemukan. Semuanya menyala bersamaan selama permainan.
 
@@ -103,6 +103,8 @@ Semua tindakan di toko dicatat sebagai **jejak**. Isi toko selalu dihitung ulang
    - **Aturan dan kejadiannya cocok** dengan bug tersebut.
    - **Langkahnya bisa diulang.** Langkah pilihan pemain dimainkan ulang dari toko baru, dan bug harus muncul di bagian yang sama.
 4. Kalau ditolak, game menyebut alasannya: bagian itu sesuai aturan, penjelasannya belum cocok, atau langkahnya tidak memunculkan bug. Isian tetap ada supaya bisa diperbaiki.
+
+5. Kalau bagian yang ditandai memang salah, tetapi karena bug di bagian lain, game mengatakannya dan poin tidak berkurang.
 
 **Rincian yang saya tetapkan saat memeriksa ulang (usulan):**
 
@@ -120,7 +122,7 @@ Pilihan "yang terjadi" menampilkan paling sedikit empat pernyataan untuk bagian 
 ## Skor (angkanya usulan)
 
 - Ringan 10, sedang 20, berat 30. Nilai penuhnya 230.
-- Tiap langkah berlebih mengurangi 2, paling banyak setengah nilai bug itu.
+- Tiap langkah berlebih, yaitu langkah yang bisa dibuang tanpa menghilangkan bug-nya, mengurangi 2, paling banyak setengah nilai bug itu.
 - Petunjuk mengurangi 5 dari bug yang bersangkutan. Tiap bug punya satu petunjuk, dan urutannya dari yang mudah.
 - Laporan yang ditolak mengurangi 5. Melaporkan bug yang sama lagi tidak mengurangi nilai.
 - Nilai tiap bug dan skor total tidak pernah di bawah 0.

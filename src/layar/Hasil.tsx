@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { laporanMarkdown } from '../permainan/laporan'
 import { type Permainan, skor } from '../permainan/permainan'
 import { type Bahasa, isi, teks } from '../teks/bahasa'
@@ -11,8 +11,10 @@ export function Hasil({ s, bahasa, tombolBahasa, onUlang }: { s: Permainan; baha
   const [salinan, setSalinan] = useState<'belum' | 'tersalin' | 'gagal'>('belum')
   const laporan = laporanMarkdown(s.temuan, bahasa)
   const n = s.temuan.length
+  const judul = useRef<HTMLHeadingElement>(null)
   useEffect(ikutiKursor, [])
   useEffect(() => {
+    judul.current?.focus()
     scrollTo(0, 0)
   }, [])
 
@@ -27,7 +29,7 @@ export function Hasil({ s, bahasa, tombolBahasa, onUlang }: { s: Permainan; baha
   return (
     <main className="hasil">
       {tombolBahasa}
-      <h1>{n === daftarBug.length ? t.layar.semuaKetemu : isi(t.layar.hasil, { n })}</h1>
+      <h1 ref={judul} tabIndex={-1}>{n === daftarBug.length ? t.layar.semuaKetemu : isi(t.layar.hasil, { n })}</h1>
       <p className="nilai"><strong>{skor(s)}</strong> <span>{t.layar.dari}</span></p>
       <p>{t.layar.waktu} {jam(s.detik)}. {t.layar.ditolak}: {s.ditolak}.</p>
       <div className="baris">

@@ -38,8 +38,7 @@ function temuanSah(temuan: Temuan[], petunjuk: IdBug[]): boolean {
     const putusan = nilai(laporan, sudah)
     if (putusan.hasil !== 'diterima' || putusan.bug !== bug) return false
     sudah.push(bug)
-    const { bidang, langkah } = laporan
-    return p === poin(bug, bidang, langkah.length, petunjuk.includes(bug))
+    return p === poin(bug, laporan, petunjuk.includes(bug))
   })
 }
 
