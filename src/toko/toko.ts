@@ -40,7 +40,8 @@ export type Keadaan = {
   readonly urut: 'bawaan' | 'termurah'
   readonly keranjang: readonly Baris[]
   readonly stok: Record<IdBarang, number>
-  readonly kupon: boolean
+  // `beku` adalah potongan yang dihitung sekali saat kupon dipakai.
+  readonly kupon: { kode: string; kali: number; beku: number } | null
   readonly hp: string
   readonly pesanan: Pesanan | null
   readonly pesan: Pesan
@@ -59,7 +60,7 @@ export const awal = (): Keadaan => ({
   urut: 'bawaan',
   keranjang: [],
   stok: Object.fromEntries(idBarang.map((id) => [id, barang[id].stok])) as Record<IdBarang, number>,
-  kupon: false,
+  kupon: null,
   hp: '',
   pesanan: null,
   pesan: null,
@@ -88,7 +89,7 @@ export function lakukan(lama: Keadaan, a: Aksi, bug: Bug): Keadaan {
     case 'plus': {
       const baris = k.keranjang.find((b) => b.id === a.id)
       if (!baris) return k
-      if (baris.jumlah >= k.stok[a.id]) return { ...k, pesan: 'stok-habis' }
+      if (!bug.has('stok-minus') && baris.jumlah >= k.stok[a.id]) return { ...k, pesan: 'stok-habis' }
       return { ...k, keranjang: ubahJumlah(k, a.id, 1) }
     }
     case 'minus': {
@@ -98,48 +99,60 @@ export function lakukan(lama: Keadaan, a: Aksi, bug: Bug): Keadaan {
     case 'hapus':
       return { ...k, keranjang: k.keranjang.filter((b) => b.id !== a.id) }
     case 'kupon':
-      return pakaiKupon(k, a.teks.slice(0, PANJANG_ISIAN).trim())
+      return pakaiKupon(k, a.teks.slice(0, PANJANG_ISIAN).trim(), bug)
     case 'bayar':
       return bayar(k, bug)
   }
 }
 
-function pakaiKupon(k: Keadaan, kode: string): Keadaan {
+function pakaiKupon(k: Keadaan, kode: string, bug: Bug): Keadaan {
   if (kode.toUpperCase() !== KUPON) return { ...k, pesan: 'kupon-salah' }
-  if (k.kupon) return { ...k, pesan: 'kupon-sudah' }
-  if (hitungSubtotal(k) < MINIMUM_KUPON) return { ...k, pesan: 'kupon-minimum' }
-  return { ...k, kupon: true, pesan: 'kupon-dipakai' }
+  const dobel = bug.has('kupon-dobel') && k.kupon?.kali === 1 && k.kupon.kode !== kode
+  if (k.kupon && !dobel) return { ...k, pesan: 'kupon-sudah' }
+  const subtotal = hitungSubtotal(k)
+  if (subtotal < MINIMUM_KUPON) return { ...k, pesan: 'kupon-minimum' }
+  const kupon = { kode, kali: (k.kupon?.kali ?? 0) + 1, beku: (k.kupon?.beku ?? 0) + subtotal / 10 }
+  return { ...k, kupon, pesan: 'kupon-dipakai' }
 }
 
 function bayar(k: Keadaan, bug: Bug): Keadaan {
   if (!k.keranjang.length) return { ...k, pesan: 'keranjang-kosong' }
-  if (!/^\d{10,13}$/.test(k.hp)) return { ...k, pesan: 'hp-salah' }
+  const polaHp = bug.has('nomor-hp') ? /^.{10,13}$/ : /^\d{10,13}$/
+  if (!polaHp.test(k.hp)) return { ...k, pesan: 'hp-salah' }
   const stok = { ...k.stok }
   for (const b of k.keranjang) stok[b.id] -= b.jumlah
-  return { ...k, stok, keranjang: [], kupon: false, hp: '', pesanan: { total: lihat(k, bug).total, hp: k.hp } }
+  const kupon = bug.has('kupon-terbawa') ? k.kupon : null
+  return { ...k, stok, keranjang: [], kupon, hp: '', pesanan: { total: lihat(k, bug).total, hp: k.hp } }
 }
 
-function hitungPotongan(k: Keadaan, subtotal: number): number {
+function hitungPotongan(k: Keadaan, subtotal: number, bug: Bug): number {
   if (!k.kupon) return 0
-  return subtotal >= MINIMUM_KUPON ? subtotal / 10 : 0
+  if (bug.has('potongan-basi')) return Math.min(k.kupon.beku, subtotal)
+  return subtotal >= MINIMUM_KUPON ? (subtotal / 10) * k.kupon.kali : 0
 }
 
-function susunKatalog(k: Keadaan): IdBarang[] {
-  const dicari = k.cari.toLowerCase()
+function susunKatalog(k: Keadaan, bug: Bug): IdBarang[] {
+  const samakan = (teks: string) => (bug.has('cari-huruf') ? teks : teks.toLowerCase())
   const cocok = idBarang.filter((id) =>
-    Object.values(barang[id].nama).some((nama) => nama.toLowerCase().includes(dicari)),
+    Object.values(barang[id].nama).some((nama) => samakan(nama).includes(samakan(k.cari))),
   )
-  return k.urut === 'termurah' ? cocok.sort((x, y) => barang[x].harga - barang[y].harga) : cocok
+  if (k.urut === 'bawaan') return cocok
+  // Tanpa pembanding, sort() mengurutkan sebagai teks: "120000" sebelum "15000".
+  const harga = cocok.map((id) => barang[id].harga)
+  if (bug.has('urut-teks')) harga.sort()
+  else harga.sort((x, y) => x - y)
+  return harga.map((h) => cocok.find((id) => barang[id].harga === h)!)
 }
 
-export function lihat(k: Keadaan, _bug: Bug): Tampak {
+export function lihat(k: Keadaan, bug: Bug): Tampak {
   const subtotal = hitungSubtotal(k)
-  const potongan = hitungPotongan(k, subtotal)
-  const ongkir = !k.keranjang.length || subtotal >= GRATIS_ONGKIR ? 0 : ONGKIR
+  const potongan = hitungPotongan(k, subtotal, bug)
+  const gratis = bug.has('ongkir-batas') ? subtotal > GRATIS_ONGKIR : subtotal >= GRATIS_ONGKIR
+  const ongkir = !k.keranjang.length || gratis ? 0 : ONGKIR
   return {
-    katalog: susunKatalog(k),
-    nama: k.keranjang.map(({ id }) => ({ id, salah: false })),
-    lencana: k.keranjang.reduce((n, b) => n + b.jumlah, 0),
+    katalog: susunKatalog(k, bug),
+    nama: k.keranjang.map(({ id }) => ({ id, salah: id === 'payung' && bug.has('salah-ketik') })),
+    lencana: k.keranjang.reduce((n, b) => n + (bug.has('lencana') ? 1 : b.jumlah), 0),
     jumlah: [...k.keranjang],
     stok: k.stok,
     subtotal,
