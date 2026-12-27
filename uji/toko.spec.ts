@@ -15,7 +15,7 @@ test('nomor yang salah ditolak, dan menekan Bayar lagi tidak menggandakan catata
   await mulai(page)
   await lakukan(page, tambah('kaos'), hp('123'), bayar, bayar)
   await expect(page.getByText(t.pesan['hp-salah'])).toBeVisible()
-  const jejak = await page.evaluate(() => JSON.parse(localStorage.getItem('caribug:v1')!).jejak)
+  const jejak = await page.evaluate(() => JSON.parse(localStorage.getItem('bughunt:v1')!).jejak)
   expect(jejak.map((a: { j: string }) => a.j)).toEqual(['tambah', 'hp', 'bayar', 'bayar'])
 })
 
@@ -59,9 +59,9 @@ test('mengulang toko mengosongkan keranjang dan isian', async ({ page }) => {
 test('catatan penuh meminta toko diulang', async ({ page }) => {
   await mulai(page)
   await page.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('caribug:v1')!)
+    const s = JSON.parse(localStorage.getItem('bughunt:v1')!)
     s.jejak = Array.from({ length: 200 }, () => ({ j: 'urut', cara: 'termurah' }))
-    localStorage.setItem('caribug:v1', JSON.stringify(s))
+    localStorage.setItem('bughunt:v1', JSON.stringify(s))
   })
   await page.reload()
   await expect(page.getByText(t.layar.penuh)).toBeVisible()

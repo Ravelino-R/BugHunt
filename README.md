@@ -1,4 +1,6 @@
-# Cari Bug
+# Bug Hunt
+
+**Main:** <https://ravelino-r.github.io/BugHunt/>
 
 Game singkat tentang menguji perangkat lunak. Anda belanja di toko online yang sengaja dibuat rusak, menyorot bagian yang salah dengan senter, lalu menyusun laporan bug. Laporan yang benar memasukkan bug-nya ke toples. Ada sepuluh bug.
 

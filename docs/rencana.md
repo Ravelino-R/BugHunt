@@ -1,4 +1,4 @@
-# Rencana Kerja Cari Bug
+# Rencana Kerja Bug Hunt
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Akar repo adalah `CariBug/` (repo git sendiri, tanpa folder `web/`). `base` Vite: `/CariBug/`.
+- Akar repo adalah `CariBug/` (repo git sendiri, tanpa folder `web/`). `base` Vite: `/BugHunt/`.
 - Node: awali perintah dengan `fnm exec --using=default`, dan pakai `npm.cmd` atau `npx.cmd`. CI memakai Node 26.
 - Nama fungsi, file, dan tes berbahasa Indonesia. Semua teks layar ada dalam bahasa Indonesia dan Inggris.
 - `src/toko/` dan `src/permainan/` tidak mengimpor React dan tidak membaca jam, bahasa, atau `localStorage`, kecuali `simpanan.ts`.
@@ -203,7 +203,7 @@ export const baru: () => Permainan
 export function ubah(s: Permainan, p: Perintah): Permainan
 export function skor(s: Permainan): number
 
-// simpanan.ts — kunci 'caribug:v1'
+// simpanan.ts — kunci 'bughunt:v1'
 export function baca(): Permainan // baru() kalau kosong, rusak, atau ditolak
 export function tulis(s: Permainan): void // diam kalau ditolak
 ```
@@ -257,7 +257,7 @@ export function laporanMarkdown(temuan: readonly Temuan[], b: Bahasa): string
 
 - [ ] **Langkah 1: tulis tes yang gagal.** `namaDiKeranjang('payung', true, …)` memberi "Payung Lpiat" dan "Fodling Umbrella". `pilihBahasa` mengikuti urutan alamat, simpanan, browser, dan nilai tak dikenal dilewati. Kunci `id` dan `en` sama di semua tingkat, tanpa teks kosong. `laporanMarkdown` untuk satu temuan memuat judul, keparahan, langkah bernomor yang dipilih saja, hasil yang seharusnya, dan hasil yang terjadi, dalam urutan itu; karakter Markdown dan baris baru dari isian pemain tidak mengubah susunannya.
 - [ ] **Langkah 2:** `npx.cmd vitest run`. Hasil: FAIL di dua file baru.
-- [ ] **Langkah 3:** Tulis keempat file. Bahasa disimpan di kunci `caribug:bahasa`, terpisah dari permainan.
+- [ ] **Langkah 3:** Tulis keempat file. Bahasa disimpan di kunci `bughunt:bahasa`, terpisah dari permainan.
 - [ ] **Langkah 4:** Jalankan lagi. Hasil: PASS.
 - [ ] **Langkah 5:** Commit `teks dua bahasa dan laporan`.
 
@@ -320,6 +320,6 @@ export function laporanMarkdown(temuan: readonly Temuan[], b: Bahasa): string
 ### Tugas 9: Terbit dan masuk portofolio
 
 - [ ] **Langkah 1: berhenti untuk persetujuan Ravelino.** Tunjukkan game yang berjalan di komputer, lalu minta izin menerbitkannya.
-- [ ] **Langkah 2:** Buat repo `Ravelino-R/CariBug`, push `main`, dan nyalakan GitHub Pages dari Actions. Hasil: CI hijau, dan `https://ravelino-r.github.io/CariBug/` bisa dimainkan sampai satu bug diterima.
+- [ ] **Langkah 2:** Buat repo `Ravelino-R/BugHunt`, push `main`, dan nyalakan GitHub Pages dari Actions. Hasil: CI hijau, dan `https://ravelino-r.github.io/BugHunt/` bisa dimainkan sampai satu bug diterima.
 - [ ] **Langkah 3:** Siapkan entri di `../WebPortofolio/src/data.js` dan `data-en.js`: bangunan `toko`, empat gambar, serta tautan situs dan kode. Jalankan tes dan build portofolio, lalu tunjukkan hasilnya.
 - [ ] **Langkah 4: minta persetujuan lagi** sebelum mendorong perubahan portofolio. Setelah terbit, periksa kedua bahasa di situs aslinya.

@@ -21,7 +21,7 @@ export function pilihBahasa(search: string, tersimpan: string | null, browser: s
 export const isi = (pola: string, nilai: Record<string, string | number>): string =>
   pola.replace(/\{(\w+)\}/g, (semua, k: string) => String(nilai[k] ?? semua))
 
-const KUNCI = 'caribug:bahasa'
+const KUNCI = 'bughunt:bahasa'
 
 export function bahasaAwal(): Bahasa {
   let tersimpan: string | null = null

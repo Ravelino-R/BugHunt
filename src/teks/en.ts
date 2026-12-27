@@ -102,8 +102,8 @@ export const en = {
     seharusnya: 'Expected', terjadi: 'Actual',
   },
   layar: {
-    judulHalaman: 'Cari Bug, test a shop that is broken on purpose',
-    judul: 'Cari Bug',
+    judulHalaman: 'Bug Hunt, test a shop that is broken on purpose',
+    judul: 'Bug Hunt',
     ajakan: 'This shop is broken on purpose. Find all ten bugs.',
     mulai: 'Start',
     gantiBahasa: 'Indonesia',

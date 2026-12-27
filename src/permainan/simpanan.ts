@@ -4,7 +4,7 @@ import type { Aksi, IdBarang, IdBug } from '../toko/toko'
 import { nilai, poin } from './nilai'
 import { BATAS_JEJAK, type Permainan, type Temuan, baru } from './permainan'
 
-const KUNCI = 'caribug:v1'
+const KUNCI = 'bughunt:v1'
 
 const bulat = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0
 const bugDikenal = (id: unknown): id is IdBug => semuaBug.has(id as IdBug)

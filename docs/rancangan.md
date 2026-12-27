@@ -1,4 +1,4 @@
-# Rancangan Cari Bug (pendekatan disetujui 2026-12-27)
+# Rancangan Bug Hunt (pendekatan disetujui 2026-12-27)
 
 **Tujuan:** game singkat di browser. Pemain menguji toko online yang sengaja dibuat rusak, menandai yang salah, lalu menyusun laporan bug. Proyek ini menunjukkan cara berpikir Ravelino sebagai QA.
 
@@ -147,7 +147,7 @@ Tingkat kesulitan dan keparahan sengaja dipisah, karena bug yang mudah ditemukan
 
 ## Pilihan teknis (keputusan saya)
 
-React, TypeScript, Vite, Vitest, dan Playwright, sama seperti Antre. Situsnya statis di GitHub Pages, jadi tidak ada biaya server. Repo tersendiri bernama `CariBug`.
+React, TypeScript, Vite, Vitest, dan Playwright, sama seperti Antre. Situsnya statis di GitHub Pages, jadi tidak ada biaya server. Repo tersendiri bernama `BugHunt`.
 
 Setiap bug punya tes yang lolos di toko sehat dan gagal di toko rusak. Daftarnya ditampilkan di README supaya perekrut bisa melihatnya.
 

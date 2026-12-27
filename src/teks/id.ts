@@ -100,8 +100,8 @@ export const id = {
     seharusnya: 'Seharusnya', terjadi: 'Yang terjadi',
   },
   layar: {
-    judulHalaman: 'Cari Bug, uji toko yang sengaja dibuat rusak',
-    judul: 'Cari Bug',
+    judulHalaman: 'Bug Hunt, uji toko yang sengaja dibuat rusak',
+    judul: 'Bug Hunt',
     ajakan: 'Toko ini sengaja dibuat rusak. Temukan sepuluh bug-nya.',
     mulai: 'Mulai',
     gantiBahasa: 'English',

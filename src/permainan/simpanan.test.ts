@@ -4,7 +4,7 @@ import { baru, ubah } from './permainan'
 import { baca, tulis } from './simpanan'
 
 function pasang(isi: string | null) {
-  const data = new Map(isi === null ? [] : [['caribug:v1', isi]])
+  const data = new Map(isi === null ? [] : [['bughunt:v1', isi]])
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => data.get(k) ?? null,
     setItem: (k: string, v: string) => void data.set(k, v),

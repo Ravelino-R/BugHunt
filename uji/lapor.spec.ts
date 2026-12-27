@@ -151,7 +151,7 @@ test('kirim dua kali cepat pada laporan salah hanya mengurangi 5 poin', async ({
   await tombol(page, t.layar.pilihSemua).click()
   await tombol(page, t.layar.kirim).dblclick()
   await expect(page.getByText(t.layar.tolakAturan)).toBeVisible()
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('caribug:v1')!).ditolak)).toBe(1)
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('bughunt:v1')!).ditolak)).toBe(1)
 })
 
 test('Esc di dialog tidak mematikan senter', async ({ page }) => {
