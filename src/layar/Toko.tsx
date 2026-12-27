@@ -3,7 +3,7 @@ import { BATAS_JEJAK } from '../permainan/permainan'
 import { type Bahasa, isi, namaDiKeranjang, rupiah, teks, tulisAksi } from '../teks/bahasa'
 import { barang } from '../toko/barang'
 import { semuaBug } from '../toko/bug'
-import { type Aksi, type Bidang, type Keadaan, PANJANG_ISIAN, lihat, pesan } from '../toko/toko'
+import { type Aksi, type Bidang, type IdBarang, type Keadaan, PANJANG_ISIAN, lihat, pesan } from '../toko/toko'
 import { GambarBarang, GambarKeranjang } from './Gambar'
 
 type Props = {
@@ -34,10 +34,11 @@ export function Toko({ keadaan, jejak, bahasa, menandai, bertanda, tombolBahasa,
 
   // Saat senter menyala, bagian toko menjadi tombol dan kendali toko berhenti bekerja.
   const mati = { inert: menandai, disabled: penuh }
-  const tanda = (bidang: Bidang, label: string, kelas = '', disini = true) => {
+  const tanda = (bidang: Bidang, label: string, kelas = '', disini = true, id?: IdBarang) => {
     const kena = disini && bertanda.includes(bidang)
     return {
       'data-bidang': bidang,
+      'data-barang': id,
       className: `bagian ${kelas} ${kena ? 'kena' : ''}`,
       ...(menandai && { role: 'button', tabIndex: 0, 'aria-label': `${t.bidang[bidang]}: ${label}` }),
     }
@@ -81,7 +82,7 @@ export function Toko({ keadaan, jejak, bahasa, menandai, bertanda, tombolBahasa,
                   <b>{nama}</b>
                   <span>{rupiah(barang[id].harga, bahasa)}</span>
                 </div>
-                <span {...tanda('stok', `${nama} ${v.stok[id]}`, 'stok', v.stok[id] < 0)}>{t.layar.stok} {v.stok[id]}</span>
+                <span {...tanda('stok', `${nama} ${v.stok[id]}`, 'stok', v.stok[id] < 0, id)}>{t.layar.stok} {v.stok[id]}</span>
                 {tekan({ j: 'tambah', id }, t.layar.tambah)}
               </li>
             )
@@ -98,10 +99,10 @@ export function Toko({ keadaan, jejak, bahasa, menandai, bertanda, tombolBahasa,
             const nama = namaDiKeranjang(id, salah, bahasa)
             return (
               <li key={id}>
-                <b {...tanda('nama', nama, 'nama', salah)}>{nama}</b>
+                <b {...tanda('nama', nama, 'nama', salah, id)}>{nama}</b>
                 <span className="jumlah">
                   {tekan({ j: 'minus', id }, '-')}
-                  <span {...tanda('jumlah', `${nama} ${jumlah}`, '', jumlah > v.stok[id])}>{jumlah}</span>
+                  <span {...tanda('jumlah', `${nama} ${jumlah}`, '', jumlah > v.stok[id], id)}>{jumlah}</span>
                   {tekan({ j: 'plus', id }, '+')}
                 </span>
                 {tekan({ j: 'hapus', id }, t.layar.hapus)}

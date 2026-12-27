@@ -96,3 +96,32 @@ test('pilihan kejadian cukup banyak, lengkap, dan jawabannya tidak berpola letak
   }
   expect(letak.size).toBeGreaterThan(1)
 })
+
+test('yang ditandai harus barang yang salah, bukan barang lain di bagian yang sama', () => {
+  const jejak = [tambah('payung'), tambah('kaos')]
+  const l = lapor('salah-ketik', jejak)
+  expect(nilai({ ...l, barang: 'kaos' }, [])).toEqual({ hasil: 'ditolak', alasan: 'sesuai-aturan' })
+  expect(nilai({ ...l, barang: 'payung' }, []).hasil).toBe('diterima')
+
+  const lebih = lapor('stok-minus', [tambah('topi'), ...contoh['stok-minus']])
+  const isi = contoh['stok-minus'].find((a) => a.j === 'plus') as { id: 'kaos' }
+  expect(nilai({ ...lebih, barang: 'topi' }, [])).toEqual({ hasil: 'ditolak', alasan: 'sesuai-aturan' })
+  expect(nilai({ ...lebih, barang: isi.id }, []).hasil).toBe('diterima')
+})
+
+test('ringkasan pesanan yang nomornya benar bukan bug nomor HP', () => {
+  const huruf = [tambah('kaos'), { j: 'hp', teks: 'abcdefghij' } as const, bayar]
+  expect(nilai(lapor('nomor-hp', huruf), []).hasil).toBe('diterima')
+  const l = lapor('nomor-hp', [...huruf, tambah('topi'), hp(), bayar])
+  expect(nilai(l, [])).toEqual({ hasil: 'ditolak', alasan: 'sesuai-aturan' })
+})
+
+test('jumlah yang sudah kembali sesuai stok bukan bug stok', () => {
+  const lima = Array.from({ length: 5 }, () => tambah('kaos'))
+  const plus = { j: 'plus', id: 'kaos' } as const
+  const minus = { j: 'minus', id: 'kaos' } as const
+  for (const b of ['jumlah', 'subtotal', 'total'] as const) {
+    expect(nilai(lapor('stok-minus', [...lima, plus], b), []).hasil).toBe('diterima')
+    expect(nilai(lapor('stok-minus', [...lima, plus, minus], b), []).hasil).toBe('ditolak')
+  }
+})

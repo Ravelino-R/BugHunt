@@ -3,7 +3,7 @@ import { ubah } from '../permainan/permainan'
 import { baca, tulis } from '../permainan/simpanan'
 import { type Bahasa, bahasaAwal, simpanBahasa, teks } from '../teks/bahasa'
 import { cariBug, semuaBug, tampak } from '../toko/bug'
-import { type Bidang, jalankan } from '../toko/toko'
+import { type Bidang, type IdBarang, jalankan } from '../toko/toko'
 import { BukuTemuan } from './BukuTemuan'
 import { FormLaporan } from './FormLaporan'
 import { Hasil } from './Hasil'
@@ -16,7 +16,7 @@ export function App() {
   const [bahasa, setBahasa] = useState(bahasaAwal)
   const [senter, setSenter] = useState(false)
   const [sekali, setSekali] = useState(false) // layar sentuh: sudah disorot, belum ditandai
-  const [form, setForm] = useState<Bidang | null>(null)
+  const [form, setForm] = useState<{ bidang: Bidang; barang?: IdBarang } | null>(null)
   const [ronde, setRonde] = useState(0) // isian toko ikut kosong saat toko diulang
   const asal = useRef<DOMRect | null>(null) // tempat bug melompat keluar
   const saklar = useRef<HTMLButtonElement>(null)
@@ -88,7 +88,7 @@ export function App() {
           asal.current = el.getBoundingClientRect()
           setSenter(false)
           setSekali(false)
-          setForm(bidang)
+          setForm({ bidang, barang: el.dataset.barang as IdBarang | undefined })
         }}
       />
       <BukuTemuan
@@ -107,7 +107,7 @@ export function App() {
       />
       {form && (
         <FormLaporan
-          bidang={form}
+          {...form}
           s={s}
           bahasa={bahasa}
           onKirim={(laporan) => kirim({ p: 'lapor', laporan })}

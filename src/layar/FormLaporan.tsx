@@ -3,11 +3,12 @@ import { type IdKejadian, type Laporan, pilihanKejadian } from '../permainan/nil
 import type { Permainan } from '../permainan/permainan'
 import { type Bahasa, isi, teks, tulisAksi } from '../teks/bahasa'
 import type { IdAturan } from '../toko/bug'
-import type { Bidang } from '../toko/toko'
+import type { Bidang, IdBarang } from '../toko/toko'
 import { Dialog } from './Dialog'
 
 type Props = {
   bidang: Bidang
+  barang?: IdBarang
   s: Permainan
   bahasa: Bahasa
   kembali: RefObject<HTMLButtonElement | null>
@@ -15,7 +16,7 @@ type Props = {
   onTutup: () => void
 }
 
-export function FormLaporan({ bidang, s, bahasa, kembali, onKirim, onTutup }: Props) {
+export function FormLaporan({ bidang, barang, s, bahasa, kembali, onKirim, onTutup }: Props) {
   const t = teks[bahasa]
   const [kejadian, setKejadian] = useState<IdKejadian | null>(null)
   const [aturan, setAturan] = useState<IdAturan | null>(null)
@@ -25,7 +26,8 @@ export function FormLaporan({ bidang, s, bahasa, kembali, onKirim, onTutup }: Pr
   const semua = langkah.length === jejak.length
 
   const tolak = { 'sesuai-aturan': t.layar.tolakAturan, akibat: t.layar.tolakAkibat, penjelasan: t.layar.tolakPenjelasan, langkah: t.layar.tolakLangkah }
-  const jawaban = putusan?.hasil === 'ditolak' ? tolak[putusan.alasan] : putusan?.hasil === 'sudah' ? t.layar.sudah : ''
+  const potong = putusan?.hasil === 'ditolak' && putusan.potong ? ` ${isi(t.layar.poin, { n: -putusan.potong })}.` : ''
+  const jawaban = putusan?.hasil === 'ditolak' ? tolak[putusan.alasan] + potong : putusan?.hasil === 'sudah' ? t.layar.sudah : ''
 
   const pilihan = <T extends string>(nama: string, daftar: T[], isiTeks: Record<T, string>, kini: T | null, pilih: (x: T) => void): ReactNode =>
     daftar.map((id) => (
@@ -41,7 +43,7 @@ export function FormLaporan({ bidang, s, bahasa, kembali, onKirim, onTutup }: Pr
           const isian = JSON.stringify([kejadian, aturan, langkah])
           if (!kejadian || !aturan || !langkah.length || isian === terakhir.current) return
           terakhir.current = isian
-          onKirim({ bidang, kejadian, aturan, jejak, langkah })
+          onKirim({ bidang, barang, kejadian, aturan, jejak, langkah })
         }}
       >
         <div className="kolom">

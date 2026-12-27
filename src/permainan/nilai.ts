@@ -1,5 +1,5 @@
 import { type IdAturan, cariBug, daftarBug, menyimpang, tampak } from '../toko/bug'
-import type { Aksi, Bidang, IdBug } from '../toko/toko'
+import type { Aksi, Bidang, IdBarang, IdBug } from '../toko/toko'
 
 /** Kejadian yang tidak pernah ada di toko, sebagai pilihan pengecoh. */
 export const kecohan = {
@@ -18,24 +18,33 @@ export const kecohan = {
 export type IdKecoh = (typeof kecohan)[Bidang][number]
 export type IdKejadian = IdBug | IdKecoh
 
-/** `jejak` adalah jejak saat bagian itu ditandai; `langkah` adalah nomor tindakan yang dipilih. */
-export type Laporan = { bidang: Bidang; aturan: IdAturan; kejadian: IdKejadian; jejak: Aksi[]; langkah: number[] }
+export type Laporan = {
+  bidang: Bidang
+  /** Barang yang ditandai, untuk bagian yang ada di tiap barang. */
+  barang?: IdBarang
+  aturan: IdAturan
+  kejadian: IdKejadian
+  /** Jejak saat bagian itu ditandai. */
+  jejak: Aksi[]
+  /** Nomor tindakan yang dipilih. */
+  langkah: number[]
+}
 
 export type Putusan =
   | { hasil: 'diterima'; bug: IdBug }
   | { hasil: 'sudah'; bug: IdBug }
-  | { hasil: 'ditolak'; alasan: 'sesuai-aturan' | 'akibat' | 'penjelasan' | 'langkah' }
+  | { hasil: 'ditolak'; alasan: 'sesuai-aturan' | 'akibat' | 'penjelasan' | 'langkah'; potong?: number }
 
 /** Tindakan yang dipilih pemain, menurut urutan jejaknya. */
 export const langkahTerpilih = (l: Laporan): Aksi[] => l.jejak.filter((_, i) => l.langkah.includes(i))
 
 export function nilai(l: Laporan, ditemukan: readonly IdBug[]): Putusan {
-  const terlihat = daftarBug.filter((b) => tampak(b.id, l.jejak, l.bidang))
-  if (!terlihat.length) return { hasil: 'ditolak', alasan: menyimpang(l.jejak, l.bidang) ? 'akibat' : 'sesuai-aturan' }
+  const terlihat = daftarBug.filter((b) => tampak(b.id, l.jejak, l.bidang, l.barang))
+  if (!terlihat.length) return { hasil: 'ditolak', alasan: menyimpang(l.jejak, l.bidang, l.barang) ? 'akibat' : 'sesuai-aturan' }
   const bug = terlihat.find((b) => b.id === l.kejadian && b.aturan === l.aturan)?.id
   if (!bug) return { hasil: 'ditolak', alasan: 'penjelasan' }
   if (ditemukan.includes(bug)) return { hasil: 'sudah', bug }
-  if (!tampak(bug, langkahTerpilih(l), l.bidang)) return { hasil: 'ditolak', alasan: 'langkah' }
+  if (!tampak(bug, langkahTerpilih(l), l.bidang, l.barang)) return { hasil: 'ditolak', alasan: 'langkah' }
   return { hasil: 'diterima', bug }
 }
 
@@ -50,7 +59,7 @@ function langkahBerlebih(id: IdBug, l: Laporan): number {
   let perlu = semua
   for (let i = perlu.length - 1; i >= 0; i--) {
     const tanpa = perlu.filter((_, n) => n !== i)
-    if (tampak(id, tanpa, l.bidang)) perlu = tanpa
+    if (tampak(id, tanpa, l.bidang, l.barang)) perlu = tanpa
   }
   return semua.length - perlu.length
 }

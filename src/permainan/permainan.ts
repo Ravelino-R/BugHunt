@@ -10,6 +10,8 @@ export type Permainan = {
   temuan: Temuan[]
   petunjuk: IdBug[]
   ditolak: number
+  /** Poin yang sudah dikurangi. Penolakan saat skor 0 tidak menambahnya. */
+  denda: number
   detik: number
   panduan: boolean
   putusan: Putusan | null
@@ -23,7 +25,7 @@ export type Perintah =
 export const BATAS_JEJAK = 200
 
 export const baru = (): Permainan => ({
-  tahap: 'pembuka', jejak: [], temuan: [], petunjuk: [], ditolak: 0, detik: 0, panduan: true, putusan: null,
+  tahap: 'pembuka', jejak: [], temuan: [], petunjuk: [], ditolak: 0, denda: 0, detik: 0, panduan: true, putusan: null,
 })
 
 export function ubah(s: Permainan, p: Perintah): Permainan {
@@ -56,7 +58,10 @@ function lapor(s: Permainan, laporan: Laporan): Permainan {
   const putusan = nilai(laporan, s.temuan.map((t) => t.bug))
   // Yang ditandai memang salah, hanya sumbernya di bagian lain.
   if (putusan.hasil === 'ditolak' && putusan.alasan === 'akibat') return { ...s, putusan }
-  if (putusan.hasil === 'ditolak') return { ...s, putusan, ditolak: s.ditolak + 1 }
+  if (putusan.hasil === 'ditolak') {
+    const potong = Math.min(POTONG_TOLAK, skor(s))
+    return { ...s, putusan: { ...putusan, potong: potong || undefined }, ditolak: s.ditolak + 1, denda: s.denda + potong }
+  }
   if (putusan.hasil === 'sudah') return { ...s, putusan }
   const { bug } = putusan
   const nilaiBug = poin(bug, laporan, s.petunjuk.includes(bug))
@@ -75,4 +80,4 @@ export const bugBerikutnya = (s: Permainan): IdBug | undefined =>
   daftarBug.find((b) => !s.temuan.some((t) => t.bug === b.id))?.id
 
 export const skor = (s: Permainan): number =>
-  Math.max(0, s.temuan.reduce((n, t) => n + t.poin, 0) - s.ditolak * POTONG_TOLAK)
+  s.temuan.reduce((n, t) => n + t.poin, 0) - s.denda

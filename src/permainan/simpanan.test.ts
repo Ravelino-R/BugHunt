@@ -26,6 +26,14 @@ test('yang ditulis bisa dibaca lagi, tanpa putusan lama', () => {
   expect(baca()).toEqual({ ...sedang, putusan: null })
 })
 
+test('simpanan versi pertama, tanpa catatan penalti, tetap terbaca', () => {
+  const { denda: _, ...lama } = { ...sedang, ditolak: 1 }
+  pasang(JSON.stringify(lama))
+  expect(baca()).toEqual({ ...lama, denda: 5, putusan: null })
+  pasang(JSON.stringify({ ...lama, ditolak: 9 }))
+  expect(baca().denda).toBe(10)
+})
+
 const rusak = (ganti: object) => JSON.stringify({ ...sedang, ...ganti })
 test.each([
   '{', 'null', '[]', '{"tahap":1}',
@@ -35,6 +43,9 @@ test.each([
   rusak({ jejak: [null] }),
   rusak({ detik: 'lama' }),
   rusak({ ditolak: -5 }),
+  rusak({ denda: -5 }),
+  rusak({ denda: 5 }), // tidak ada laporan yang ditolak
+  rusak({ temuan: [{ ...sedang.temuan[0], laporan: { ...sedang.temuan[0]!.laporan, barang: 'mobil' } }] }),
   rusak({ temuan: [{ bug: 'kupon-dobel', poin: 999 }] }),
   rusak({ temuan: [{ ...sedang.temuan[0], bug: 'kupon-dobel' }] }),
   rusak({ temuan: [sedang.temuan[0], sedang.temuan[0]] }),

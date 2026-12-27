@@ -1,5 +1,4 @@
 import { type RefObject, useState } from 'react'
-import { POTONG_TOLAK } from '../permainan/nilai'
 import { BATAS_JEJAK, type Permainan, type Perintah, bugBerikutnya, skor } from '../permainan/permainan'
 import { type Bahasa, isi, teks } from '../teks/bahasa'
 import type { IdAturan } from '../toko/bug'
@@ -23,7 +22,7 @@ export const jam = (detik: number) =>
 
 export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, kirim }: Props) {
   const t = teks[bahasa]
-  const [dialog, setDialog] = useState<'aturan' | 'petunjuk' | 'temuan' | 'selesai' | null>(null)
+  const [dialog, setDialog] = useState<'aturan' | 'petunjuk' | 'temuan' | 'ulang' | 'selesai' | null>(null)
   const [menu, setMenu] = useState(false)
   const tutup = () => setDialog(null)
   const berikutnya = bugBerikutnya(s)
@@ -49,7 +48,7 @@ export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, 
         {buka('aturan')}
         {buka('petunjuk')}
         {buka('temuan')}
-        <button onClick={() => kirim({ p: 'ulang-toko' })}>{t.layar.ulang}</button>
+        {buka('ulang')}
         {buka('selesai')}
       </div>
 
@@ -74,8 +73,23 @@ export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, 
           <ul className="daftar">
             {s.temuan.map((x) => <li key={x.bug}>{t.kejadian[x.bug]} <b>{isi(t.layar.poin, { n: x.poin })}</b></li>)}
           </ul>
-          {s.ditolak > 0 && <p className="bantuan">{t.layar.ditolak}: {s.ditolak}, {isi(t.layar.poin, { n: -s.ditolak * POTONG_TOLAK })}</p>}
+          {s.ditolak > 0 && <p className="bantuan">{t.layar.ditolak}: {s.ditolak}, {isi(t.layar.poin, { n: s.denda && -s.denda })}</p>}
           <footer><button className="utama" onClick={tutup}>{t.layar.tutup}</button></footer>
+        </Dialog>
+      )}
+      {dialog === 'ulang' && (
+        <Dialog judul={t.layar.judulUlang} onTutup={tutup}>
+          <p>{t.layar.infoUlang}</p>
+          <footer>
+            <button onClick={tutup}>{t.layar.batal}</button>
+            <button
+              className="utama"
+              onClick={() => {
+                kirim({ p: 'ulang-toko' })
+                tutup()
+              }}
+            >{t.layar.yaUlang}</button>
+          </footer>
         </Dialog>
       )}
       {dialog === 'selesai' && (

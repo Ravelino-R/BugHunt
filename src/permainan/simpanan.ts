@@ -1,8 +1,8 @@
 import { idBarang } from '../toko/barang'
 import { semuaBug } from '../toko/bug'
 import type { Aksi, IdBarang, IdBug } from '../toko/toko'
-import { nilai, poin } from './nilai'
-import { BATAS_JEJAK, type Permainan, type Temuan, baru } from './permainan'
+import { POTONG_TOLAK, nilai, poin } from './nilai'
+import { BATAS_JEJAK, type Permainan, type Temuan, baru, skor } from './permainan'
 
 const KUNCI = 'bughunt:v1'
 
@@ -35,6 +35,7 @@ function temuanSah(temuan: Temuan[], petunjuk: IdBug[]): boolean {
   const sudah: IdBug[] = []
   return temuan.every(({ bug, laporan, poin: p }) => {
     if (!jejakSah(laporan.jejak) || !laporan.langkah.every(bulat)) return false
+    if (laporan.barang !== undefined && !idBarang.includes(laporan.barang)) return false
     const putusan = nilai(laporan, sudah)
     if (putusan.hasil !== 'diterima' || putusan.bug !== bug) return false
     sudah.push(bug)
@@ -49,6 +50,9 @@ function sah(s: Permainan): boolean {
     s.petunjuk.every(bugDikenal) &&
     temuanSah(s.temuan, s.petunjuk) &&
     bulat(s.ditolak) &&
+    bulat(s.denda) &&
+    s.denda <= s.ditolak * POTONG_TOLAK &&
+    skor(s) >= 0 &&
     bulat(s.detik) &&
     typeof s.panduan === 'boolean'
   )
@@ -60,6 +64,8 @@ export function baca(): Permainan {
     const isi = localStorage.getItem(KUNCI)
     if (!isi) return baru()
     const s = JSON.parse(isi) as Permainan
+    // Simpanan versi pertama belum mencatat denda.
+    s.denda ??= Math.min(s.ditolak * POTONG_TOLAK, skor({ ...s, denda: 0 }))
     return sah(s) ? { ...s, putusan: null } : baru()
   } catch {
     return baru() // JSON rusak, bentuknya lain, atau penyimpanan ditolak

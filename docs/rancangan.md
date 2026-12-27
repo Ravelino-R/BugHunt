@@ -105,6 +105,7 @@ Semua tindakan di toko dicatat sebagai **jejak**. Isi toko selalu dihitung ulang
 4. Kalau ditolak, game menyebut alasannya: bagian itu sesuai aturan, penjelasannya belum cocok, atau langkahnya tidak memunculkan bug. Isian tetap ada supaya bisa diperbaiki.
 
 5. Kalau bagian yang ditandai memang salah, tetapi karena bug di bagian lain, game mengatakannya dan poin tidak berkurang.
+6. Untuk nama, jumlah, dan stok, barang yang ditandai harus barang yang salah.
 
 **Rincian yang saya tetapkan saat memeriksa ulang (usulan):**
 
@@ -117,7 +118,7 @@ Semua tindakan di toko dicatat sebagai **jejak**. Isi toko selalu dihitung ulang
 
 Pilihan "yang terjadi" menampilkan paling sedikit empat pernyataan untuk bagian yang ditandai, termasuk pengecoh.
 
-"Mulai ulang toko" mengosongkan toko dan jejaknya, tetapi temuan dan skor tetap. **(usulan)** Jejak dibatasi 200 tindakan; setelah itu pemain diminta memulai ulang toko.
+"Mulai ulang toko" mengosongkan toko dan jejaknya, tetapi temuan dan skor tetap. Game bertanya dulu sebelum mengosongkannya. **(usulan)** Jejak dibatasi 200 tindakan; setelah itu pemain diminta memulai ulang toko.
 
 ## Skor (angkanya usulan)
 
@@ -125,7 +126,7 @@ Pilihan "yang terjadi" menampilkan paling sedikit empat pernyataan untuk bagian 
 - Tiap langkah berlebih, yaitu langkah yang bisa dibuang tanpa menghilangkan bug-nya, mengurangi 2, paling banyak setengah nilai bug itu.
 - Petunjuk mengurangi 5 dari bug yang bersangkutan. Tiap bug punya satu petunjuk, dan urutannya dari yang mudah.
 - Laporan yang ditolak mengurangi 5. Melaporkan bug yang sama lagi tidak mengurangi nilai.
-- Nilai tiap bug dan skor total tidak pernah di bawah 0.
+- Nilai tiap bug dan skor total tidak pernah di bawah 0. Laporan yang ditolak saat skor sudah 0 tidak menjadi utang.
 - Waktu hanya ditampilkan dan tidak memengaruhi skor. Hitungannya berhenti saat tab tidak terlihat.
 
 Tingkat kesulitan dan keparahan sengaja dipisah, karena bug yang mudah ditemukan belum tentu ringan.

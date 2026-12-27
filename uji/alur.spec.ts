@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { daftarBug } from '../src/toko/bug'
 import { tambah } from '../src/toko/contoh'
-import { isiLaporan, lakukan, mulai, t, tangkap, tombol, toples } from './bantu'
+import { isiLaporan, lakukan, mulai, t, tangkap, tombol, toples, ulangToko } from './bantu'
 
 test('panduan mengikuti pemain sampai bug pertama tertangkap', async ({ page }) => {
   await mulai(page, false)
@@ -56,7 +56,7 @@ test('sepuluh laporan benar bernilai 230', async ({ page }) => {
   test.setTimeout(90_000)
   await mulai(page)
   for (const [i, { id }] of daftarBug.entries()) {
-    if (i) await tombol(page, t.layar.ulang).click()
+    if (i) await ulangToko(page)
     await tangkap(page, id)
   }
   await expect(page.getByRole('heading', { name: t.layar.semuaKetemu })).toBeVisible()

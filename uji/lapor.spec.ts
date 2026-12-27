@@ -26,7 +26,7 @@ test('laporan ditolak menyebut alasannya dan isiannya tetap ada', async ({ page 
   await langkah.nth(2).check()
   await tombol(page, t.layar.kirim).click()
   await toples(page, 1)
-  await expect(page.getByText('Skor 25')).toBeVisible()
+  await expect(page.getByText('Skor 30')).toBeVisible() // ditolak saat skor 0, jadi tidak ada yang dikurangi
 })
 
 test('penolakan lama tidak tampil di laporan berikutnya', async ({ page }) => {
@@ -161,4 +161,33 @@ test('Esc di dialog tidak mematikan senter', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(tombol(page, t.layar.matikan)).toBeVisible()
+})
+
+test('menandai nama barang lain yang benar ditolak', async ({ page }) => {
+  await mulai(page)
+  await lakukan(page, tambah('payung'), tambah('kaos'))
+  await tandai(page, 'nama') // barang terakhir, yaitu Kaos Polos
+  await isiLaporan(page, 'salah-ketik')
+  await tombol(page, t.layar.pilihSemua).click()
+  await tombol(page, t.layar.kirim).click()
+  await expect(page.getByText(t.layar.tolakAturan)).toBeVisible()
+})
+
+test('pesan penolakan menyebut pengurangan yang sebenarnya', async ({ page }) => {
+  await mulai(page)
+  const salah = async () => {
+    await tandai(page, 'ongkir')
+    await page.getByRole('radio').first().check()
+    await page.getByRole('radio', { name: t.aturan.ongkir }).check()
+    await tombol(page, t.layar.pilihSemua).click()
+    await tombol(page, t.layar.kirim).click()
+  }
+  const kabar = page.getByRole('dialog').getByRole('status')
+  await lakukan(page, tambah('kaos'))
+  await salah()
+  await expect(kabar).toHaveText('Bagian ini sesuai aturan, jadi bukan bug.') // skornya masih 0
+  await tombol(page, t.layar.batal).click()
+  await tangkap(page, 'lencana')
+  await salah()
+  await expect(kabar).toHaveText('Bagian ini sesuai aturan, jadi bukan bug. -5 poin.')
 })

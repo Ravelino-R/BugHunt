@@ -20,8 +20,15 @@ test('sepuluh laporan benar bernilai 230 dan membuka hasil', () => {
 
 test('laporan ditolak mengurangi 5, dan skor tidak minus', () => {
   expect(skor(main(salah))).toBe(0)
-  expect(skor(main(salah, lapor('kupon-dobel')))).toBe(25)
+  expect(skor(main(lapor('kupon-dobel'), salah))).toBe(25)
   expect(main(salah).putusan).toEqual({ hasil: 'ditolak', alasan: 'langkah' })
+})
+
+test('penolakan saat skor 0 tidak menjadi utang', () => {
+  const s = main(salah, salah, salah, lapor('lencana'))
+  expect([skor(s), s.ditolak]).toEqual([10, 3])
+  const t = [salah, salah, salah, lapor('salah-ketik')].reduce(ubah, s)
+  expect(skor(t)).toBe(10)
 })
 
 test('menandai akibat bug lain tidak mengurangi skor', () => {

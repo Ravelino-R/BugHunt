@@ -29,6 +29,11 @@ export async function lakukan(p: Page, ...aksi: Aksi[]) {
   }
 }
 
+export async function ulangToko(p: Page) {
+  await tombol(p, t.layar.ulang).click()
+  await tombol(p, t.layar.yaUlang).click()
+}
+
 export async function tandai(p: Page, bidang: Bidang) {
   await tombol(p, t.layar.nyalakan).click()
   await p.locator(`[data-bidang="${bidang}"]`).last().click()

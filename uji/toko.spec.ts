@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { bayar, hp, kupon, tambah } from '../src/toko/contoh'
-import { lakukan, mulai, t, tombol } from './bantu'
+import { lakukan, mulai, t, tombol, ulangToko } from './bantu'
 
 test('belanja sampai pesanan dibuat', async ({ page }) => {
   await mulai(page)
@@ -50,7 +50,7 @@ test('isian HTML tampil sebagai teks', async ({ page }) => {
 test('mengulang toko mengosongkan keranjang dan isian', async ({ page }) => {
   await mulai(page)
   await lakukan(page, tambah('tas'), hp('555'), { j: 'cari', teks: 'Tas' })
-  await tombol(page, t.layar.ulang).click()
+  await ulangToko(page)
   await expect(page.getByText(t.layar.keranjangKosong)).toBeVisible()
   await expect(page.getByLabel(t.layar.hp)).toHaveValue('')
   await expect(page.getByLabel(t.layar.cariBarang)).toHaveValue('')
@@ -93,4 +93,17 @@ test('fokus tidak hilang setelah barang dihapus', async ({ page }) => {
   await mulai(page)
   await lakukan(page, tambah('tas'), { j: 'hapus', id: 'tas' })
   await expect(page.getByRole('heading', { name: t.layar.keranjang })).toBeFocused()
+})
+
+test('toko baru dikosongkan setelah pemain setuju', async ({ page }) => {
+  await mulai(page)
+  await lakukan(page, tambah('tas'))
+  const nama = page.locator('[data-bidang="nama"]')
+  await tombol(page, t.layar.ulang).click()
+  await tombol(page, t.layar.batal).click()
+  await expect(nama).toHaveCount(1)
+  await tombol(page, t.layar.ulang).click()
+  await tombol(page, t.layar.yaUlang).click()
+  await expect(nama).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toBeHidden()
 })
