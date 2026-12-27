@@ -2,21 +2,22 @@ import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { BATAS_JEJAK } from '../permainan/permainan'
 import { type Bahasa, isi, namaDiKeranjang, rupiah, teks, tulisAksi } from '../teks/bahasa'
 import { barang } from '../toko/barang'
-import { cariBug, semuaBug } from '../toko/bug'
-import { type Aksi, type Bidang, type IdBug, type Keadaan, PANJANG_ISIAN, lihat, pesan } from '../toko/toko'
-import { GambarBarang } from './Gambar'
+import { semuaBug } from '../toko/bug'
+import { type Aksi, type Bidang, type Keadaan, PANJANG_ISIAN, lihat, pesan } from '../toko/toko'
+import { GambarBarang, GambarKeranjang } from './Gambar'
 
 type Props = {
   keadaan: Keadaan
   jejak: number
   bahasa: Bahasa
   menandai: boolean
-  ditemukan: IdBug[]
+  /** Bagian tempat bug yang sudah tertangkap sedang terlihat. */
+  bertanda: Bidang[]
   tombolBahasa: ReactNode
   onAksi: (a: Aksi) => void
 }
 
-export function Toko({ keadaan, jejak, bahasa, menandai, ditemukan, tombolBahasa, onAksi }: Props) {
+export function Toko({ keadaan, jejak, bahasa, menandai, bertanda, tombolBahasa, onAksi }: Props) {
   const v = lihat(keadaan, semuaBug)
   const kabar = pesan(keadaan)
   const t = teks[bahasa]
@@ -31,8 +32,8 @@ export function Toko({ keadaan, jejak, bahasa, menandai, ditemukan, tombolBahasa
 
   // Saat senter menyala, bagian toko menjadi tombol dan kendali toko berhenti bekerja.
   const mati = { inert: menandai, disabled: penuh }
-  const tanda = (bidang: Bidang, label: string, kelas = '', bertanda = true) => {
-    const kena = bertanda && ditemukan.some((id) => cariBug(id).bidang[0] === bidang)
+  const tanda = (bidang: Bidang, label: string, kelas = '', disini = true) => {
+    const kena = disini && bertanda.includes(bidang)
     return {
       'data-bidang': bidang,
       className: `bagian ${kelas} ${kena ? 'kena' : ''}`,
@@ -52,7 +53,7 @@ export function Toko({ keadaan, jejak, bahasa, menandai, ditemukan, tombolBahasa
       <header>
         <h1>Toko Rimba</h1>
         {tombolBahasa}
-        <p {...tanda('lencana', String(v.lencana), 'lencana')}>{t.layar.keranjang} <b>{v.lencana}</b></p>
+        <p {...tanda('lencana', String(v.lencana), 'lencana')}><GambarKeranjang /><span className="tersembunyi">{t.layar.keranjang}</span> <b>{v.lencana}</b></p>
         <p className="pesan" role="status">{kabar && <span key={jejak}>{t.pesan[kabar]}</span>}</p>
       </header>
 
@@ -66,11 +67,11 @@ export function Toko({ keadaan, jejak, bahasa, menandai, ditemukan, tombolBahasa
         </form>
         {v.katalog.length === 0 && <p {...tanda('katalog', t.layar.tidakAda, 'nihil')}>{t.layar.tidakAda}</p>}
         <ul className="rak">
-          {v.katalog.map((id) => {
+          {v.katalog.map((id, i) => {
             const nama = barang[id].nama[bahasa]
             return (
               <li key={id}>
-                <div {...tanda('katalog', nama, 'barang')}>
+                <div {...tanda('katalog', nama, 'barang', i === 0)}>
                   <span className="bingkai"><GambarBarang id={id} /></span>
                   <b>{nama}</b>
                   <span>{rupiah(barang[id].harga, bahasa)}</span>

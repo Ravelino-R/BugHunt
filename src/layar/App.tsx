@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { ubah } from '../permainan/permainan'
 import { baca, tulis } from '../permainan/simpanan'
 import { type Bahasa, bahasaAwal, simpanBahasa, teks } from '../teks/bahasa'
-import { semuaBug } from '../toko/bug'
+import { cariBug, semuaBug, tampak } from '../toko/bug'
 import { type Bidang, jalankan } from '../toko/toko'
 import { BukuTemuan } from './BukuTemuan'
 import { FormLaporan } from './FormLaporan'
@@ -72,7 +72,7 @@ export function App() {
         jejak={s.jejak.length}
         bahasa={bahasa}
         menandai={senter}
-        ditemukan={s.temuan.map((t) => t.bug)}
+        bertanda={s.temuan.map((t) => cariBug(t.bug)).filter((b) => tampak(b.id, s.jejak, b.bidang[0]!)).map((b) => b.bidang[0]!)}
         tombolBahasa={tombolBahasa}
         onAksi={(aksi) => kirim({ p: 'aksi', aksi })}
       />

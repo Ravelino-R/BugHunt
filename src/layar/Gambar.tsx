@@ -37,6 +37,10 @@ export const GambarSenter = () => (
   <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36v12L42 30v28H22V30L14 18z" /></svg>
 )
 
+export const GambarKeranjang = () => (
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 12h9l8 32h28l7-23H17" /><path d="M27 55h1M46 55h1" /></svg>
+)
+
 /** Semua mata bug di halaman melihat ke arah kursor. */
 export function ikutiKursor(): () => void {
   let tunggu = 0

@@ -72,7 +72,9 @@ input::placeholder { color: var(--redup); opacity: 1; }
 .toko header { grid-column: 1 / -1; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 18px 26px 12px; background: var(--muka); border-radius: 24px; }
 .toko h1 { font-size: 2.1rem; flex: 1; }
 .toko header > .bahasa { padding-inline: 14px; border-radius: 99px; background: none; text-decoration: underline; text-underline-offset: 3px; }
-.lencana { font-weight: 650; background: var(--ubin); padding: 8px 15px; border-radius: 99px; }
+.lencana { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; font-weight: 650; background: var(--ubin); padding: 7px 15px; border-radius: 99px; }
+.lencana svg { width: 27px; fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.tersembunyi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pesan { position: absolute; top: 100%; right: 26px; pointer-events: none; }
 .pesan span { display: block; background: var(--tinta); color: var(--muka); font-weight: 600; padding: 8px 15px; border-radius: 12px; animation: muncul 0.2s; }
 .katalog { padding: 6px 26px 26px; }
@@ -141,6 +143,7 @@ dialog::backdrop { background: var(--gelap); }
 dialog h2 { font-size: 1.6rem; color: var(--ungu); margin-bottom: 14px; }
 dialog footer { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 18px; padding: 14px 0 20px; background: var(--muka); }
 dialog footer p { flex: 1 1 240px; font-weight: 650; }
+dialog footer p:empty { flex-basis: 0; }
 dialog footer p span { display: block; background: var(--jambu); border-radius: 12px; padding: 9px 14px; animation: muncul 0.2s; }
 .bantuan { background: var(--ubin); border-radius: 12px; padding: 11px 15px; margin-bottom: 16px; font-weight: 600; }
 .daftar { display: grid; gap: 10px; }

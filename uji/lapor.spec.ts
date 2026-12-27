@@ -115,3 +115,24 @@ test.describe('layar sentuh', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
   })
 })
+
+test('nama bagian yang disorot tidak terpotong di tepi layar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await mulai(page)
+  await tombol(page, t.layar.nyalakan).click()
+  await page.locator('[data-bidang="potongan"]').evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  const r = (await page.locator('[data-bidang="potongan"]').boundingBox())!
+  await page.mouse.move(r.x + r.width - 4, r.y + r.height / 2)
+  const label = page.locator('.label')
+  await expect(label).toHaveText(t.bidang.potongan)
+  await expect.poll(async () => { const b = (await label.boundingBox())!; return b.x + b.width }).toBeLessThanOrEqual(390)
+})
+
+test('tanda di toko hanya tampil selama bug-nya terlihat', async ({ page }) => {
+  await mulai(page)
+  await tangkap(page, 'lencana')
+  const lencana = page.locator('[data-bidang="lencana"]')
+  await expect(lencana).toHaveClass(/kena/)
+  await tombol(page, 'Hapus Kaos Polos dari keranjang').click()
+  await expect(lencana).not.toHaveClass(/kena/)
+})
