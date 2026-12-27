@@ -137,7 +137,9 @@ Tingkat kesulitan dan keparahan sengaja dipisah, karena bug yang mudah ditemukan
 
 ## Tampilan dan akses
 
-- Arah visual belum diputuskan. Dua contoh ditunjukkan ke Ravelino sebelum layarnya dibuat.
+- **Arah yang dipilih Ravelino (2026-12-27): senter dan toples.** Toko putih di atas latar ungu cerah, dengan merah jambu hanya untuk menandai. "Nyalakan senter" meredupkan halaman; cahaya mengikuti kursor dan menyebut nama bagian yang disorot. Setelah laporan diterima, bug melompat dari tempatnya dan terbang ke toples.
+- Di layar sentuh, ketukan pertama menyorot dan ketukan kedua menandai.
+- Contoh lain yang tidak dipilih: lembar stiker, pena merah, senter UV saja, dan jaring dengan toples.
 - Bekerja mulai lebar 360 px, bisa dimainkan dengan papan ketik saja, dan animasi mati untuk `prefers-reduced-motion`.
 - Bahasa mengikuti `?lang=en` atau `?lang=id`, lalu pilihan terakhir, lalu bahasa browser.
 

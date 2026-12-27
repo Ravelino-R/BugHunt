@@ -17,6 +17,10 @@ export function pilihBahasa(search: string, tersimpan: string | null, browser: s
   return /^id\b/i.test(browser) ? 'id' : 'en'
 }
 
+/** Mengisi `{kunci}` di dalam teks. */
+export const isi = (pola: string, nilai: Record<string, string | number>): string =>
+  pola.replace(/\{(\w+)\}/g, (semua, k: string) => String(nilai[k] ?? semua))
+
 const KUNCI = 'caribug:bahasa'
 
 export function bahasaAwal(): Bahasa {
@@ -47,18 +51,17 @@ export const namaDiKeranjang = (id: IdBarang, salah: boolean, b: Bahasa): string
 
 export function tulisAksi(a: Aksi, b: Bahasa): string {
   const t = teks[b].aksi
-  const isi = (pola: string, x: string) => pola.replace('{x}', () => x)
   switch (a.j) {
     case 'cari':
-      return a.teks ? isi(t.cari, a.teks) : t.cariKosong
+      return a.teks ? isi(t.cari, { x: a.teks }) : t.cariKosong
     case 'kupon':
     case 'hp':
-      return isi(t[a.j], a.teks)
+      return isi(t[a.j], { x: a.teks })
     case 'urut':
       return t[a.cara]
     case 'bayar':
       return t.bayar
     default:
-      return isi(t[a.j], barang[a.id].nama[b])
+      return isi(t[a.j], { x: barang[a.id].nama[b] })
   }
 }

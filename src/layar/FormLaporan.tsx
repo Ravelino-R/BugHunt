@@ -1,0 +1,80 @@
+import { type ReactNode, type RefObject, useState } from 'react'
+import { type IdKejadian, type Laporan, pilihanKejadian } from '../permainan/nilai'
+import type { Permainan } from '../permainan/permainan'
+import { type Bahasa, isi, teks, tulisAksi } from '../teks/bahasa'
+import type { IdAturan } from '../toko/bug'
+import type { Bidang } from '../toko/toko'
+import { Dialog } from './Dialog'
+
+type Props = {
+  bidang: Bidang
+  s: Permainan
+  bahasa: Bahasa
+  kembali: RefObject<HTMLButtonElement | null>
+  onKirim: (l: Laporan) => void
+  onTutup: () => void
+}
+
+export function FormLaporan({ bidang, s, bahasa, kembali, onKirim, onTutup }: Props) {
+  const t = teks[bahasa]
+  const [kejadian, setKejadian] = useState<IdKejadian | null>(null)
+  const [aturan, setAturan] = useState<IdAturan | null>(null)
+  const [langkah, setLangkah] = useState<number[]>([])
+  const { jejak, putusan } = s
+  const semua = langkah.length === jejak.length
+
+  const tolak = { 'sesuai-aturan': t.layar.tolakAturan, penjelasan: t.layar.tolakPenjelasan, langkah: t.layar.tolakLangkah }
+  const jawaban = putusan?.hasil === 'ditolak' ? tolak[putusan.alasan] : putusan?.hasil === 'sudah' ? t.layar.sudah : ''
+
+  const pilihan = <T extends string>(nama: string, daftar: T[], isiTeks: Record<T, string>, kini: T | null, pilih: (x: T) => void): ReactNode =>
+    daftar.map((id) => (
+      <label key={id}><input type="radio" name={nama} checked={kini === id} onChange={() => pilih(id)} /><span>{isiTeks[id]}</span></label>
+    ))
+
+  return (
+    <Dialog lebar kembali={kembali} judul={isi(t.layar.laporkan, { x: t.bidang[bidang] })} onTutup={onTutup}>
+      {s.panduan && <p className="bantuan">{t.layar.panduan4}</p>}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (kejadian && aturan && langkah.length) onKirim({ bidang, kejadian, aturan, jejak, langkah })
+        }}
+      >
+        <div className="kolom">
+          <fieldset>
+            <legend>{t.layar.tanyaKejadian}</legend>
+            {pilihan('kejadian', pilihanKejadian(bidang), t.kejadian, kejadian, setKejadian)}
+          </fieldset>
+          <fieldset>
+            <legend>{t.layar.tanyaLangkah}</legend>
+            {jejak.length === 0 ? <p>{t.layar.tanpaLangkah}</p> : <p>{t.layar.infoLangkah}</p>}
+            {jejak.map((a, i) => (
+              <label key={i}>
+                <input
+                  type="checkbox"
+                  checked={langkah.includes(i)}
+                  onChange={() => setLangkah((l) => (l.includes(i) ? l.filter((x) => x !== i) : [...l, i]))}
+                />
+                <span>{tulisAksi(a, bahasa)}</span>
+              </label>
+            ))}
+            {jejak.length > 0 && (
+              <button type="button" onClick={() => setLangkah(semua ? [] : jejak.map((_, i) => i))}>
+                {semua ? t.layar.kosongkan : t.layar.pilihSemua}
+              </button>
+            )}
+          </fieldset>
+        </div>
+        <fieldset>
+          <legend>{t.layar.tanyaAturan}</legend>
+          {pilihan('aturan', Object.keys(t.aturan) as IdAturan[], t.aturan, aturan, setAturan)}
+        </fieldset>
+        <footer>
+          <p role="status">{jawaban && <span key={s.ditolak}>{jawaban}</span>}</p>
+          <button type="button" onClick={onTutup}>{t.layar.batal}</button>
+          <button className="utama" disabled={!kejadian || !aturan || !langkah.length}>{t.layar.kirim}</button>
+        </footer>
+      </form>
+    </Dialog>
+  )
+}
