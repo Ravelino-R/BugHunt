@@ -88,7 +88,7 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
 
     // Satu jari menggerakkan cahaya. Dua jari tetap menggulir dan memperbesar halaman.
     let jari: { id: number; x: number; y: number; kiniX: number; kiniY: number; geser: boolean } | null = null
-    let baruGeser = false
+    let ketukan: { x: number; y: number } | null = null
     let bingkai = 0
     const ikutJari = () => {
       if (!jari) return
@@ -113,7 +113,7 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
     }
     const lepas = (e: PointerEvent) => {
       if (e.pointerId !== jari?.id) return
-      baruGeser = jari.geser
+      if (e.type === 'pointerup' && !jari.geser) ketukan = { x: e.clientX, y: e.clientY }
       jari = null
       cancelAnimationFrame(bingkai)
     }
@@ -148,21 +148,27 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
     let sentuhan = false // tidak semua browser menyebut jenis penunjuk di `click`
     const tekan = (e: PointerEvent) => {
       sentuhan = e.pointerType === 'touch'
-      baruGeser = false
+      ketukan = null
+      jari = null // jari kedua berarti menggulir atau memperbesar, bukan menyorot
+      cancelAnimationFrame(bingkai)
       if (!sentuhan || !e.isPrimary || !(e.target as Element).closest('.toko')) return
       jari = { id: e.pointerId, x: e.clientX, y: e.clientY, kiniX: e.clientX, kiniY: e.clientY, geser: false }
     }
+    // Ketukan dibaca dari jari yang diangkat: browser bisa menelan `click` sesaat setelah geseran.
+    const angkat = (e: TouchEvent) => {
+      if (!ketukan) return
+      const { x, y } = ketukan
+      ketukan = null
+      e.preventDefault() // tanpa `click` susulan yang mengenai laporan yang baru terbuka
+      const el = bagian(document.elementFromPoint(x, y))
+      // Ketukan pada cahaya menandai. Bagian lain di dekatnya tetap bisa dipilih.
+      const jarak = Math.hypot(x - kursor.current.x, y - kursor.current.y)
+      if (sorotan && (el === sorotan || jarak < (el ? 20 : 96))) pilih(sorotan)
+      else sorotJari(x, y)
+    }
     const klik = (e: MouseEvent) => {
       const el = bagian(e.target)
-      if (sentuhan) {
-        if (baruGeser || !(e.target as Element).closest('.toko')) return
-        // Ketukan pada cahaya menandai. Bagian lain di dekatnya tetap bisa dipilih.
-        const jarak = Math.hypot(e.clientX - kursor.current.x, e.clientY - kursor.current.y)
-        if (sorotan && (el === sorotan || jarak < (el ? 20 : 96))) pilih(sorotan)
-        else sorotJari(e.clientX, e.clientY)
-        return
-      }
-      if (!el) return
+      if (!el || sentuhan) return
       e.preventDefault()
       pilih(el)
     }
@@ -180,6 +186,7 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
     addEventListener('pointerdown', tekan, true)
     addEventListener('pointerup', lepas)
     addEventListener('pointercancel', lepas)
+    addEventListener('touchend', angkat, { passive: false })
     addEventListener('click', klik)
     addEventListener('keydown', tombol)
     return () => {
@@ -190,6 +197,7 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
       removeEventListener('pointerdown', tekan, true)
       removeEventListener('pointerup', lepas)
       removeEventListener('pointercancel', lepas)
+      removeEventListener('touchend', angkat)
       removeEventListener('click', klik)
       removeEventListener('keydown', tombol)
     }
