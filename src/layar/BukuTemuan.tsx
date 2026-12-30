@@ -20,6 +20,8 @@ type Props = {
 export const jam = (detik: number) =>
   `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`
 
+const layarSentuh = matchMedia('(pointer: coarse)').matches
+
 export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, kirim }: Props) {
   const t = teks[bahasa]
   const [dialog, setDialog] = useState<'aturan' | 'petunjuk' | 'temuan' | 'ulang' | 'selesai' | null>(null)
@@ -114,9 +116,9 @@ export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, 
     if (s.panduan) {
       const adaPayung = s.jejak.some((a) => a.j === 'tambah' && a.id === 'payung')
       if (!adaPayung) return t.layar.panduan1
-      return senter ? t.layar.panduan3 : t.layar.panduan2
+      return senter ? (layarSentuh ? t.layar.panduan3Sentuh : t.layar.panduan3) : t.layar.panduan2
     }
-    if (senter) return t.layar.sorot
+    if (senter) return layarSentuh ? t.layar.sorotSentuh : t.layar.sorot
     return t.layar.belanja
   }
 }

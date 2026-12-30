@@ -103,7 +103,7 @@ test('satu bug bisa ditangkap dengan papan ketik saja', async ({ page }) => {
 
 test.describe('layar sentuh', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
-  test('ketukan pertama menyorot, ketukan kedua menandai', async ({ page }) => {
+  test('ketukan pada bagian menyorot, ketukan pada cahaya menandai', async ({ page }) => {
     await mulai(page)
     await lakukan(page, tambah('payung'))
     await tombol(page, t.layar.nyalakan).tap()

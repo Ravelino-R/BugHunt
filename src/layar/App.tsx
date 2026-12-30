@@ -79,7 +79,7 @@ export function App() {
       <Senter
         aktif={senter}
         bahasa={bahasa}
-        onSekali={() => setSekali(true)}
+        onSekali={setSekali}
         onMati={() => {
           nyalakan(false)
           saklar.current?.focus()
