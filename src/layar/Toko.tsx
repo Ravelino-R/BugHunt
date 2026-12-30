@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import { BATAS_JEJAK } from '../permainan/permainan'
+import { jejakPenuh } from '../permainan/permainan'
 import { type Bahasa, isi, namaDiKeranjang, rupiah, teks, tulisAksi } from '../teks/bahasa'
 import { barang } from '../toko/barang'
 import { semuaBug } from '../toko/bug'
@@ -25,7 +25,7 @@ export function Toko({ keadaan, jejak, bahasa, menandai, bertanda, tombolBahasa,
   const [kupon, setKupon] = useState('')
   const [hp, setHp] = useState(keadaan.hp)
   const judulKeranjang = useRef<HTMLHeadingElement>(null)
-  const penuh = jejak >= BATAS_JEJAK
+  const penuh = jejakPenuh(jejak)
 
   const terpesan = v.pesanan !== null
   useEffect(() => {

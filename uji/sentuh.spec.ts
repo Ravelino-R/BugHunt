@@ -97,3 +97,71 @@ test.describe('senter mati', () => {
     await expect.poll(() => gulir(page)).toBeGreaterThan(100)
   })
 })
+
+test.describe('kendali di HP', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+
+  test('tombol bahasa tetap bekerja saat senter menyala', async ({ page }) => {
+    await siap(page)
+    await page.locator('.toko .bahasa').tap()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  })
+
+  test('menggulir dengan dua jari melepas sorotan yang sudah lewat', async ({ page }) => {
+    await siap(page)
+    const ongkir = page.locator('[data-bidang="ongkir"]')
+    await ongkir.evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await ongkir.tap()
+    await expect(ongkir).toHaveClass(/sorot/)
+    const cdp = await page.context().newCDPSession(page)
+    const dua = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 120, y, id: 0 }, { x: 260, y, id: 1 }] : [] })
+    const awal = await gulir(page)
+    await dua('touchStart', 250)
+    for (let i = 1; i <= 12; i++) await dua('touchMove', 250 + 30 * i)
+    await dua('touchEnd')
+    await expect.poll(() => gulir(page)).toBeLessThan(awal - 200)
+    await expect(ongkir).not.toHaveClass(/sorot/)
+  })
+
+  test('klik dari alat bantu tetap menandai sesudah layar disentuh', async ({ page }) => {
+    await siap(page)
+    await page.locator('[data-bidang="stok"]').first().tap()
+    await page.locator('[data-bidang="nama"]').evaluate((e: HTMLElement) => e.click())
+    await expect(page.getByRole('dialog')).toContainText(t.bidang.nama)
+  })
+
+  test('membuka menu tidak memindahkan tombol senter atau memotong bilah', async ({ page }) => {
+    await page.setViewportSize({ width: 740, height: 360 })
+    await mulai(page)
+    await tombol(page, t.layar.menu).tap()
+    const senter = (await tombol(page, t.layar.nyalakan).boundingBox())!
+    const menu = (await tombol(page, t.layar.menu).boundingBox())!
+    expect(Math.abs(senter.y - menu.y)).toBeLessThan(2)
+    expect((await page.locator('.buku').boundingBox())!.y).toBeGreaterThanOrEqual(0)
+  })
+})
+
+test('toko berhenti sebelum catatan penuh memutus pembayaran', async ({ page }) => {
+  await mulai(page)
+  await lakukan(page, { j: 'tambah', id: 'kaos' })
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage['bughunt:v1']).jejak.length)).toBe(1)
+  const isi = (n: number) => page.evaluate((n) => {
+    const s = JSON.parse(localStorage['bughunt:v1'])
+    s.jejak = [s.jejak[0], ...Array.from({ length: n - 1 }, () => ({ j: 'urut', cara: 'bawaan' }))]
+    return JSON.stringify(s)
+  }, n)
+  const buka = async (simpanan: string) => {
+    const p = await page.context().newPage()
+    await p.addInitScript((x) => { localStorage['bughunt:v1'] = x }, simpanan)
+    await p.goto('./')
+    return p
+  }
+  const [cukup, penuh] = [await isi(198), await isi(199)]
+  const a = await buka(cukup)
+  await lakukan(a, { j: 'hp', teks: '081234567890' }, { j: 'bayar' })
+  await expect(a.locator('.pesanan')).toBeVisible()
+  const b = await buka(penuh)
+  await expect(tombol(b, t.layar.bayar)).toBeDisabled()
+  await expect(b.getByText(t.layar.penuh)).toBeVisible()
+})

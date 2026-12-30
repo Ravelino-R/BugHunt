@@ -145,13 +145,14 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
       ke(r.x + r.width / 2, r.y + r.height / 2)
       sorot(el)
     }
-    let sentuhan = false // tidak semua browser menyebut jenis penunjuk di `click`
+    let sentuhan = false
     const tekan = (e: PointerEvent) => {
       sentuhan = e.pointerType === 'touch'
       ketukan = null
       jari = null // jari kedua berarti menggulir atau memperbesar, bukan menyorot
       cancelAnimationFrame(bingkai)
-      if (!sentuhan || !e.isPrimary || !(e.target as Element).closest('.toko')) return
+      const el = e.target as Element
+      if (!sentuhan || !e.isPrimary || !el.closest('.toko') || el.closest('button')) return // tombol bahasa tetap tombol
       jari = { id: e.pointerId, x: e.clientX, y: e.clientY, kiniX: e.clientX, kiniY: e.clientY, geser: false }
     }
     // Ketukan dibaca dari jari yang diangkat: browser bisa menelan `click` sesaat setelah geseran.
@@ -168,9 +169,13 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
     }
     const klik = (e: MouseEvent) => {
       const el = bagian(e.target)
-      if (!el || sentuhan) return
+      if (!el) return
       e.preventDefault()
       pilih(el)
+    }
+    // Cahaya diam di layar saat toko digulir, jadi yang disorot ikut berganti.
+    const gulir = () => {
+      if (sentuhan && !jari) sorotJari(kursor.current.x, kursor.current.y)
     }
     const tombol = (e: KeyboardEvent) => {
       sentuhan = false
@@ -189,6 +194,7 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
     addEventListener('touchend', angkat, { passive: false })
     addEventListener('click', klik)
     addEventListener('keydown', tombol)
+    addEventListener('scroll', gulir, { passive: true })
     return () => {
       cancelAnimationFrame(bingkai)
       sorot(null)
@@ -200,6 +206,7 @@ export function Senter({ aktif, bahasa, onSekali, onPilih, onMati }: Props) {
       removeEventListener('touchend', angkat)
       removeEventListener('click', klik)
       removeEventListener('keydown', tombol)
+      removeEventListener('scroll', gulir)
     }
   }, [aktif])
 

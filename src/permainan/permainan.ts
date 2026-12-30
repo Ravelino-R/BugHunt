@@ -23,6 +23,8 @@ export type Perintah =
   | { p: 'lapor'; laporan: Laporan }
 
 export const BATAS_JEJAK = 200
+/** Menekan Bayar bisa mencatat dua tindakan: nomor HP, lalu bayar. */
+export const jejakPenuh = (banyak: number) => banyak > BATAS_JEJAK - 2
 
 export const baru = (): Permainan => ({
   tahap: 'pembuka', jejak: [], temuan: [], petunjuk: [], ditolak: 0, denda: 0, detik: 0, panduan: true, putusan: null,

@@ -1,5 +1,5 @@
 import { type RefObject, useState } from 'react'
-import { BATAS_JEJAK, type Permainan, type Perintah, bugBerikutnya, skor } from '../permainan/permainan'
+import { type Permainan, type Perintah, bugBerikutnya, jejakPenuh, skor } from '../permainan/permainan'
 import { type Bahasa, isi, teks } from '../teks/bahasa'
 import type { IdAturan } from '../toko/bug'
 import { Dialog } from './Dialog'
@@ -108,7 +108,7 @@ export function BukuTemuan({ s, bahasa, senter, sekali, asal, saklar, onSenter, 
 
   function kabar(): string {
     if (sekali) return t.layar.ketukLagi
-    if (s.jejak.length >= BATAS_JEJAK && !senter) return t.layar.penuh
+    if (jejakPenuh(s.jejak.length) && !senter) return t.layar.penuh
     const terakhir = s.temuan.at(-1)
     if (s.putusan?.hasil === 'diterima' && terakhir) {
       return isi(t.layar.tertangkap, { x: t.kejadian[terakhir.bug], n: terakhir.poin })
