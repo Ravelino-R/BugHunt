@@ -175,7 +175,7 @@ export const en = {
     panduan3Sentuh: 'Drag your finger until the light is on the wrong name in the cart.',
     panduan4: 'Pick what happens and the rule about item names, then tick the step that added the umbrella.',
     lewati: 'Skip the guide',
-    semuaKetemu: 'Every bug caught!',
+    semuaKetemu: 'Every bug caught',
     hasil: '{n} of 10 bugs caught',
     dari: 'of 230',
     ditolak: 'Reports rejected',

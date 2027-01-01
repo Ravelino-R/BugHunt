@@ -173,7 +173,7 @@ export const id = {
     panduan3Sentuh: 'Geser jari sampai cahayanya di nama yang salah, di keranjang.',
     panduan4: 'Pilih kejadian dan aturan tentang nama barang, lalu centang langkah menambah payung.',
     lewati: 'Lewati panduan',
-    semuaKetemu: 'Semua bug tertangkap!',
+    semuaKetemu: 'Semua bug tertangkap',
     hasil: '{n} dari 10 bug tertangkap',
     dari: 'dari 230',
     ditolak: 'Laporan ditolak',
